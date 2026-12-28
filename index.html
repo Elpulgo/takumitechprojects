@@ -3,41 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Projects · Takumitech</title>
-  <meta name="description" content="Projects by Takumitech: small, self-hosted tools built with care.">
+  <title>Projects · Takumi Tech</title>
+  <meta name="description" content="Projects by Takumi Tech: beehive, azdo, recept and AUX Radio.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="home">
-  <main class="wrap">
-    <header class="intro">
-      <a class="brand" href="https://takumitech.se/" aria-label="Takumi Tech home">
-        <svg class="mark" width="44" height="44" viewBox="0 0 100 100" aria-hidden="true">
-          <circle cx="50" cy="50" r="41" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="230 28" transform="rotate(-12 50 50)"/>
-          <path class="m-g1" d="M 52 54 L 33 32 L 29 43 Z"/>
-          <path class="m-ink" d="M 52 54 L 29 43 L 45 56 Z"/>
-          <path class="m-accent" d="M 45 56 L 52 54 L 49 77 L 37 66 Z"/>
-          <path class="m-ink" d="M 52 54 L 77 39 L 64 60 Z"/>
-          <path class="m-g3" d="M 52 54 L 64 60 L 49 77 Z"/>
-        </svg>
-        <span>Takumi <span class="brand-tech">Tech</span></span>
-      </a>
-      <h1>Things I make,<br><em>carefully.</em></h1>
-      <p class="lede">Here's what's on my workbench.</p>
-    </header>
-
-    <ol class="shelf">
-      <li>
-        <a class="band band--beehive" href="beehive/">
-          <span class="band__no">01</span>
-          <span class="band__text">
-            <span class="band__name">beehive</span>
-            <span class="band__tag">Runs a coding agent on every item in your backlog, checks the work and opens a draft pull request.</span>
-          </span>
-          <svg class="band__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+<body>
+  <header class="hero">
+    <div class="wrap hero__in">
+      <a class="brand" href="https://takumitech.se/" aria-label="Takumi Tech home"><svg class="mark" width="36" height="36" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="230 28" transform="rotate(-12 50 50)"/><path fill="var(--g1)" d="M52 54 33 32 29 43Z"/><path fill="currentColor" d="M52 54 29 43 45 56Z"/><path fill="var(--mint)" d="M45 56 52 54 49 77 37 66Z"/><path fill="currentColor" d="M52 54 77 39 64 60Z"/><path fill="var(--g3)" d="M52 54 64 60 49 77Z"/></svg><span>Takumi <span class="brand__tech">Tech</span></span></a>
+      <h1>Software we make<br><em>for ourselves.</em></h1>
+      <p class="lede">Two tools for the working day, a kitchen helper and a radio station.</p>
+      <svg class="bird" viewBox="26 28 54 52" aria-hidden="true"><path fill="#73908c" d="M52 54 33 32 29 43Z"/><path fill="#f7f5f0" d="M52 54 29 43 45 56Z"/><path fill="#86dcc8" d="M45 56 52 54 49 77 37 66Z"/><path fill="#f7f5f0" d="M52 54 77 39 64 60Z"/><path fill="#b2beb9" d="M52 54 64 60 49 77Z"/></svg>
+    </div>
+    <svg class="hills" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path fill="#15564e" d="M0 70C220 0 420 20 640 62S1040 92 1200 22V160H0Z"/><path fill="#86dcc8" d="M0 122C200 60 380 72 600 104S1000 140 1200 78V160H0Z"/><path d="M0 134C220 84 400 92 620 122S1020 146 1200 106V160H0Z"/></svg>
+  </header>
+  <main class="wrap cards">
+      <a class="card card--beehive" href="beehive/">
+        <div class="card__text">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <g stroke="currentColor" stroke-linejoin="round">
               <path stroke-width="1.2" d="M12 1.8 20.83 6.9V17.1L12 22.2 3.17 17.1V6.9Z"/>
               <path stroke-width=".6" d="M12 3.6 19.27 7.8V16.2L12 20.4 4.73 16.2V7.8Z"/>
@@ -46,49 +33,52 @@
             <path fill="currentColor" d="M12 7.9C12.5 8.7 12.9 9.2 12.9 9.7A.9.9 0 0 1 11.1 9.7C11.1 9.2 11.5 8.7 12 7.9Z"/>
             <path fill="currentColor" stroke="currentColor" stroke-width=".9" stroke-linejoin="round" d="M7.15 12.6C9.4 12 10.6 12.6 12 12.6S14.6 12 16.85 12.6V14.8L12 17.6 7.15 14.8Z"/>
           </svg>
-          <span class="band__go" aria-hidden="true">→</span>
-        </a>
-      </li>
-      <li>
-        <a class="band band--recipe" href="recipe/">
-          <span class="band__no">02</span>
-          <span class="band__text">
-            <span class="band__name">recept</span>
-            <span class="band__tag">Plan the week's dinners, tick off the groceries. Your household's recipes in an app you host yourself.</span>
-          </span>
-          <img class="band__icon" src="recipe/img/icon.svg" alt="">
-          <span class="band__go" aria-hidden="true">→</span>
-        </a>
-      </li>
-      <li>
-        <a class="band band--aux" href="auxradio/">
-          <span class="band__no">03</span>
-          <span class="band__text">
-            <span class="band__name">AUX Radio</span>
-            <span class="band__tag">Your own radio station, on air around the clock, with an AI DJ for Spotify and Sonos.</span>
-          </span>
-          <img class="band__icon" src="auxradio/assets/icon.svg" alt="">
-          <span class="band__go" aria-hidden="true">→</span>
-        </a>
-      </li>
-      <li>
-        <a class="band band--azdo" href="azdo/">
-          <span class="band__no">04</span>
-          <span class="band__text">
-            <span class="band__name">azdo</span>
-            <span class="band__tag">Pull requests, work items and pipelines from Azure DevOps and GitHub, without leaving the terminal.</span>
-          </span>
-          <svg class="band__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="1.5" y="3.5" width="21" height="17" rx="2.5" stroke-width="1.2"/>
-            <path stroke-width="1.8" d="M6 8.5 9.5 12 6 15.5"/>
-            <path class="cursor" stroke-width="1.8" d="M12.5 15.5H17"/>
-          </svg>
-          <span class="band__go" aria-hidden="true">→</span>
-        </a>
-      </li>
-    </ol>
-
-    <footer class="foot">Made by hand · <a href="https://projects.takumitech.se/">projects.takumitech.se</a></footer>
+          <h2>beehive</h2>
+          <p>Runs a coding agent on every item in your backlog, checks the work and opens a draft pull request.</p>
+          <p class="with">Works with GitHub, Azure DevOps</p>
+          <span class="more">See beehive</span>
+        </div>
+        <div class="card__pic" aria-hidden="true">
+          <div class="mini mini--bee"><div class="mini__bar"><b>#412</b> Export invoices as CSV</div><table><tr><th></th><th>build</th><th>check</th><th>review</th></tr><tr><td>CSV writer</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>Endpoint</td><td>✓</td><td>✓</td><td class="again">redo</td></tr><tr><td>Download button</td><td>✓</td><td class="again">redo</td><td>✓</td></tr><tr><td>Docs</td><td>✓</td><td>✓</td><td>✓</td></tr></table><div class="mini__done">Draft PR #231 opened</div></div>
+        </div>
+      </a>
+      <a class="card card--azdo" href="azdo/">
+        <div class="card__text">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="21" height="17" rx="2.5" stroke-width="1.2"/><path stroke-width="1.8" d="M6 8.5 9.5 12 6 15.5M12.5 15.5H17"/></svg>
+          <h2>azdo</h2>
+          <p>Pull requests, work items and pipelines from Azure DevOps and GitHub, without leaving the terminal.</p>
+          <p class="with">Runs on macOS, Linux, Windows</p>
+          <span class="more">See azdo</span>
+        </div>
+        <div class="card__pic" aria-hidden="true">
+          <div class="mini mini--azdo"><div class="mini__tabs"><b>1: Notifications</b><span>2: Pull Requests</span><span>3: Work Items</span></div><ul><li class="on"><i class="y">●</i>Login crashes on Safari</li><li><i class="r">✗</i>Integration Tests failed</li><li><i class="c">@</i>Add avatar upload</li><li><i class="y">●</i>Keyboard navigation</li><li><i class="r">✗</i>E2E Tests failed</li></ul><div class="mini__keys"><b>↑↓</b> navigate <b>enter</b> details <b>q</b> quit</div></div>
+        </div>
+      </a>
+      <a class="card card--recept" href="recipe/">
+        <div class="card__text">
+          <img class="ico" src="recipe/img/icon.svg" alt="" width="48" height="48">
+          <h2>recept</h2>
+          <p>Your household’s recipes, weekly meal plan and grocery list, in an app you host yourself.</p>
+          <p class="with">Works with Netlify, Vercel, Docker</p>
+          <span class="more">See recept</span>
+        </div>
+        <div class="card__pic" aria-hidden="true">
+          <div class="mini phones"><img src="recipe/img/week-dark.webp" alt="" width="780" height="1600" loading="lazy"><img src="recipe/img/grocery-light.webp" alt="" width="780" height="1600" loading="lazy"></div>
+        </div>
+      </a>
+      <a class="card card--aux" href="auxradio/">
+        <div class="card__text">
+          <img class="ico ico--round" src="auxradio/assets/icon.svg" alt="" width="48" height="48">
+          <h2>AUX Radio</h2>
+          <p>Your own radio station, on air around the clock, with an AI DJ between the songs.</p>
+          <p class="with">Works with Spotify, Sonos, Docker</p>
+          <span class="more">See AUX Radio</span>
+        </div>
+        <div class="card__pic" aria-hidden="true">
+          <div class="mini mini--aux"><div class="mini__row"><span class="air">On air</span><span>Station Zero</span></div><div class="freq">92.5<small>FM</small></div><div class="dial"><i></i></div><div class="mini__song">Teardrop<small>Massive Attack</small></div></div>
+        </div>
+      </a>
   </main>
+  <footer class="wrap foot"><span>© Takumi Tech</span><a href="https://takumitech.se/">takumitech.se</a></footer>
 </body>
 </html>
