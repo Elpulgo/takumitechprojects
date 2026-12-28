@@ -333,6 +333,47 @@ h1 {
   transform: rotate(140deg) scale(1.12);
 }
 
+/* azdo: a terminal pane in Catppuccin, with a cursor that blinks on hover. */
+.band--azdo {
+  --b-bg: #1e1e2e;
+  --b-ink: #cdd6f4;
+  --b-accent: #89b4fa;
+  --b-pattern: repeating-linear-gradient(0deg, rgb(203 166 247 / 0.05) 0 1px, transparent 1px 6px);
+}
+
+.band--azdo::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid #585b70;
+  border-radius: 0.8rem;
+  pointer-events: none;
+}
+
+.band--azdo .band__name {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.band--azdo .cursor {
+  stroke: #cba6f7;
+}
+
+.band--azdo:hover .band__icon,
+.band--azdo:focus-visible .band__icon {
+  transform: scale(1.12);
+}
+
+.band--azdo:hover .cursor,
+.band--azdo:focus-visible .cursor {
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
 .foot {
   margin-top: 4rem;
   color: var(--muted);
@@ -375,5 +416,10 @@ h1 {
   .brand:hover .mark,
   .brand:focus-visible .mark {
     transform: none;
+  }
+
+  .band--azdo:hover .cursor,
+  .band--azdo:focus-visible .cursor {
+    animation: none;
   }
 }
