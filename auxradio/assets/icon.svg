@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  AUX Radio app icon, and the source the PNGs beside it are rendered from (tools/render-icons.mjs).
+  Hand-authored SVG rather than a drawn PNG: see manifest.webmanifest's icons entry.
+  Colours are the console-dark theme's own bg/line/accent tokens (see aux-radio.themes.css) so the
+  icon reads as the same console, not a mismatched brand mark.
+  Content stays inside the centred ~80% "safe zone" (viewBox 0 0 512 512, radius up to ~200 from
+  centre) so maskable cropping on Android never clips the needle or dial ring.
+
+  Keep this comment free of double hyphens: XML forbids them inside comments, and while browsers
+  shrug it off, the strict parser in render-icons.mjs refuses to load the file at all.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#08080a"/>
+  <circle cx="256" cy="256" r="188" fill="none" stroke="#202027" stroke-width="14"/>
+  <circle cx="256" cy="256" r="188" fill="none" stroke="#ffb347" stroke-width="4" stroke-dasharray="4 20" opacity="0.6"/>
+  <line x1="256" y1="256" x2="256" y2="96" stroke="#ffb347" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="34" fill="#ffb347"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Analog Ghost">
+  <rect width="64" height="64" fill="#3d4a5c"/>
+  <path d="M32 6c12 0 20 9 20 21v31l-8-6-6 6-6-6-6 6-6-6-8 6V27C12 15 20 6 32 6z" fill="#eef0ec"/>
+  <circle cx="24" cy="27" r="5" fill="#22303f"/>
+  <circle cx="40" cy="27" r="5" fill="#22303f"/>
+  <rect x="18" y="40" width="28" height="4" fill="#6ec7b4"/>
+</svg>

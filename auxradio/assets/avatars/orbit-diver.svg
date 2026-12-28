@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Orbit Diver">
+  <rect width="64" height="64" fill="#16224d"/>
+  <circle cx="30" cy="30" r="17" fill="#e9e2f0"/>
+  <path d="M30 30m-17 0a17 17 0 1 0 34 0" fill="#9d8fd6"/>
+  <path d="M4 44c12 10 34 12 50 4l-4-7c-14 7-30 5-42-4z" fill="#f2b134"/>
+  <circle cx="52" cy="14" r="5" fill="#f2b134"/>
+</svg>

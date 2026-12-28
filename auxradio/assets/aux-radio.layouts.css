@@ -1,0 +1,983 @@
+/* ============================================================================
+   AUX RADIO — layouts
+   ----------------------------------------------------------------------------
+   Six page designs over one document. aux-radio.css says what a panel is made
+   of; this file says where it goes, how dense it is, and what chrome it wears.
+
+   Every panel carries data-panel, and every panel is mapped once to a grid-area
+   name below. A layout therefore only has to declare grid-template-areas — it
+   never repositions panels one by one.
+
+   Theme scoping uses :where(), which matches the theme but contributes zero
+   specificity. That keeps the shared responsive rules at the bottom of this
+   file able to override any layout without a single !important.
+   ========================================================================== */
+
+/* ═══ PANEL → GRID AREA (shared by every layout) ═══ */
+[data-panel="topbar"]    { grid-area: topbar; }
+[data-panel="tuner"]     { grid-area: tuner; }
+[data-panel="stations"]  { grid-area: stations; }
+[data-panel="main"]      { grid-area: main; }
+[data-panel="now"]       { grid-area: now; }
+[data-panel="dj"]        { grid-area: dj; }
+[data-panel="transport"] { grid-area: transport; }
+[data-panel="queue"]     { grid-area: queue; }
+[data-panel="status"]    { grid-area: status; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   1. CONSOLE  (console-dark · console-light)
+   A hi-fi separates stack: full-width tuner strip across the top, the listening
+   column on the left, a queue rail on the right. Roomy, rounded, glowing.
+   ══════════════════════════════════════════════════════════════════════════ */
+/* also the layout used before the theme is resolved, so nothing reflows on boot */
+:where(html[data-theme^="console"], html:not([data-theme])) .console {
+  max-width: 1280px;
+  grid-template-columns: 1fr 360px;
+  grid-template-areas:
+    "topbar   topbar"
+    "tuner    tuner"
+    "stations stations"
+    "main     queue";
+  gap: 16px;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   2. FOOBAR2000
+   One application window, not a page: a thin toolbar, a seekbar-thin tuner, and
+   below it the playlist as the dominant surface with a metadata rail beside it.
+   Zero gaps — panels are separated by 1px splitters (the grid's own gap, lit by
+   the container background) — square corners, no shadows, and a status bar.
+   ══════════════════════════════════════════════════════════════════════════ */
+:where(html[data-theme="foobar"]) body { padding: 14px; }
+
+:where(html[data-theme="foobar"]) .console {
+  max-width: 1360px;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  grid-template-areas:
+    "topbar   topbar"
+    "tuner    tuner"
+    "stations stations"
+    "queue    main"
+    "status   status";
+  gap: 1px;                        /* the gap *is* the splitter */
+  background: var(--line-hi);
+  border: 1px solid var(--line-hi);
+  align-items: stretch;
+}
+
+:where(html[data-theme="foobar"]) .panel {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--panel);
+}
+:where(html[data-theme="foobar"]) .col { gap: 1px; background: var(--line-hi); }
+
+/* toolbar: half the height, readout shrunk to a label */
+:where(html[data-theme="foobar"]) .topbar { padding: 7px 12px; gap: 16px; }
+:where(html[data-theme="foobar"]) .brand .name { font-size: 12px; }
+:where(html[data-theme="foobar"]) .freq { font-size: 19px; font-weight: 600; letter-spacing: 0; }
+:where(html[data-theme="foobar"]) .freq .unit { font-size: 10px; }
+:where(html[data-theme="foobar"]) .stationName { font-size: 10.5px; letter-spacing: .1em; }
+:where(html[data-theme="foobar"]) .onair { padding: 4px 9px; font-size: 9.5px;}
+:where(html[data-theme="foobar"]) .themebtn { height: 26px; }
+
+/* tuner reads as a seekbar strip */
+:where(html[data-theme="foobar"]) .tuner {
+  padding: 8px 12px;
+  grid-template-columns: minmax(0, 1fr) 108px;
+  gap: 16px;
+}
+:where(html[data-theme="foobar"]) .dialhead { margin-bottom: 6px; }
+:where(html[data-theme="foobar"]) .dialhead .eyebrow { font-size: 9px; }
+:where(html[data-theme="foobar"]) .scale { height: 32px; }
+:where(html[data-theme="foobar"]) .station-tick { gap: 2px; }
+:where(html[data-theme="foobar"]) .station-tick .bar { height: 8px; }
+:where(html[data-theme="foobar"]) .station-tick.active .bar { height: 12px; }
+:where(html[data-theme="foobar"]) .station-tick .lbl { font-size: 8.5px; }
+:where(html[data-theme="foobar"]) .station-tick .hz { font-size: 8px; }
+/* the knob sits inline with its label, so the column has to hold both — at
+   76px the label was squeezing the circle out of the strip */
+:where(html[data-theme="foobar"]) .knobwrap {
+  flex-direction: row;
+  justify-content: center;
+  gap: 10px;
+}
+:where(html[data-theme="foobar"]) .knob { --knob-size: 46px; }
+:where(html[data-theme="foobar"]) .knob .pointer { width: 2px; }
+:where(html[data-theme="foobar"]) .knoblabel { font-size: 8.5px; letter-spacing: .16em; }
+
+/* the station list reads as another dense playlist, splitter-separated rows and stripes to match */
+:where(html[data-theme="foobar"]) .stations { padding: 0; }
+:where(html[data-theme="foobar"]) .stations-head { padding: 8px 10px 6px; margin-bottom: 0; }
+:where(html[data-theme="foobar"]) .station-row { padding: 6px 10px; border-radius: 0; }
+:where(html[data-theme="foobar"]) .station-row:nth-child(even) { background: var(--stripe); }
+:where(html[data-theme="foobar"]) .row-name { font-size: 11px; }
+:where(html[data-theme="foobar"]) .row-current { font-size: 10.5px; }
+
+/* the playlist is the point of foobar — dense rows, column headers, stripes */
+:where(html[data-theme="foobar"]) .queue { padding: 0; }
+:where(html[data-theme="foobar"]) .queue-head { padding: 8px 10px 6px; margin-bottom: 0; }
+:where(html[data-theme="foobar"]) .list-header { display: grid; }
+:where(html[data-theme="foobar"]) .item {
+  padding: 4px 8px;
+  border-radius: 0;
+  gap: 10px;
+  align-items: baseline;
+}
+:where(html[data-theme="foobar"]) .item .t1 { font-size: 12px; }
+:where(html[data-theme="foobar"]) .item .t2 { font-size: 10.5px; margin-top: 1px; }
+:where(html[data-theme="foobar"]) #upNext .item:nth-child(even),
+:where(html[data-theme="foobar"]) #histInner .item:nth-child(even) { background: var(--stripe); }
+:where(html[data-theme="foobar"]) .item:hover { background: var(--accent-soft); }
+:where(html[data-theme="foobar"]) .divider { margin: 0; }
+:where(html[data-theme="foobar"]) .history-toggle { padding: 7px 10px; border-radius: 0; }
+:where(html[data-theme="foobar"]) .history .scroll { max-height: 420px; }
+
+/* metadata rail */
+:where(html[data-theme="foobar"]) .now { padding: 14px; gap: 14px; }
+:where(html[data-theme="foobar"]) .now-top { flex-direction: column; gap: 12px; }
+:where(html[data-theme="foobar"]) .art { width: 100%; height: auto; aspect-ratio: 1; }
+:where(html[data-theme="foobar"]) .track { font-size: 18px; letter-spacing: -.015em; }
+:where(html[data-theme="foobar"]) .artist { font-size: 14px; margin-top: 5px; }
+:where(html[data-theme="foobar"]) .dj { padding: 14px; gap: 10px; }
+:where(html[data-theme="foobar"]) .dj-seg { padding: 8px 2px; }
+:where(html[data-theme="foobar"]) .dj-seg .txt { font-size: 11.5px; }
+/* the rail stretches to the playlist's height — the last panel takes up the
+   slack, otherwise the splitter colour shows through as a slab */
+:where(html[data-theme="foobar"]) .transport { padding: 14px; flex: 1; }
+
+:where(html[data-theme="foobar"]) .statusbar { display: flex; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   3. SOUNDCLOUD
+   A stream, not a console: sticky nav, a hero now-playing card with big art and
+   a full-width waveform, a "next up" sidebar that sticks alongside it, and the
+   transport pinned to the bottom of the viewport as a persistent play bar.
+   ══════════════════════════════════════════════════════════════════════════ */
+:where(html[data-theme="soundcloud"]) body { padding: 0 22px 104px; }
+
+:where(html[data-theme="soundcloud"]) .console {
+  max-width: 1180px;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  grid-template-areas:
+    "topbar   topbar"
+    "now      queue"
+    "tuner    queue"
+    "stations queue"
+    "dj       queue";
+  gap: 20px;
+  padding-block: 22px;
+}
+/* the wrapper steps aside so each panel can take its own slot */
+:where(html[data-theme="soundcloud"]) .col { display: contents; }
+
+:where(html[data-theme="soundcloud"]) .topbar {
+  position: sticky; top: 0; z-index: 30;
+  padding: 12px 20px;
+  border-radius: 0 0 var(--radius) var(--radius);
+  border-top: 0;
+}
+
+/* hero card */
+:where(html[data-theme="soundcloud"]) .now { padding: 26px; gap: 22px; }
+:where(html[data-theme="soundcloud"]) .now-top { gap: 26px; }
+:where(html[data-theme="soundcloud"]) .art { width: 240px; height: 240px; }
+:where(html[data-theme="soundcloud"]) .track { font-size: 33px; letter-spacing: -.025em; line-height: 1.08; }
+:where(html[data-theme="soundcloud"]) .artist { font-size: 18px; margin-top: 10px; }
+:where(html[data-theme="soundcloud"]) .album { margin-top: 10px; }
+
+/* the spectrum becomes the waveform: full width, tall, label above it */
+:where(html[data-theme="soundcloud"]) .viz-row { flex-direction: column; align-items: stretch; gap: 8px; }
+:where(html[data-theme="soundcloud"]) .viz { height: 78px; }
+
+/* stations read as a browse strip */
+:where(html[data-theme="soundcloud"]) .tuner { padding: 20px 26px; }
+:where(html[data-theme="soundcloud"]) .scale { height: 56px; }
+
+/* the station-browse card matches the tuner's own padding */
+:where(html[data-theme="soundcloud"]) .stations { padding: 20px 26px; }
+
+/* sidebar rides along */
+:where(html[data-theme="soundcloud"]) .queue {
+  align-self: start;
+  position: sticky;
+  top: 84px;
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+}
+:where(html[data-theme="soundcloud"]) .item { padding: 9px 8px; }
+
+:where(html[data-theme="soundcloud"]) .dj { padding: 22px; }
+
+/* persistent bottom play bar */
+:where(html[data-theme="soundcloud"]) .transport {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 50;
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 26px;
+  border-radius: 0;
+  border-inline: 0;
+  border-bottom: 0;
+  box-shadow: 0 -10px 30px -22px rgba(0, 0, 0, .6);
+}
+:where(html[data-theme="soundcloud"]) .transport .row { flex: none; width: 260px; }
+:where(html[data-theme="soundcloud"]) .transport .rooms { flex: 1; justify-content: flex-end; }
+:where(html[data-theme="soundcloud"]) .tunebtn { height: 40px; border-radius: var(--radius-pill); letter-spacing: .1em; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   4. WINAMP
+   Not a page — a stack of snapped windows, 480px wide, centred. Each panel is a
+   window with its own titlebar; nothing floats free and nothing is rounded.
+   Order matches the real thing: main, equaliser, transport, on-mic, playlist.
+   ══════════════════════════════════════════════════════════════════════════ */
+:where(html[data-theme="winamp"]) body { padding: 26px 14px 40px; }
+
+:where(html[data-theme="winamp"]) .console {
+  max-width: 480px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "topbar"
+    "now"
+    "tuner"
+    "stations"
+    "transport"
+    "dj"
+    "queue";
+  gap: 0;                          /* windows snap flush, as they did */
+}
+:where(html[data-theme="winamp"]) .col { display: contents; }
+
+:where(html[data-theme="winamp"]) .panel {
+  border-radius: 0;
+  padding: 30px 10px 10px;         /* 30px leaves room for the titlebar */
+  box-shadow: var(--panel-inset);
+}
+/* windows overlap by exactly their border so snapped edges read as one seam.
+   Done with margins, not `border-top: 0`, because display:contents means the
+   panels are not DOM siblings and `.panel + .panel` would miss most of them. */
+:where(html[data-theme="winamp"]) .console > *,
+:where(html[data-theme="winamp"]) .col > * { margin-top: -1px; }
+:where(html[data-theme="winamp"]) [data-panel="topbar"] { margin-top: 0; }
+
+/* every panel wears a titlebar */
+:where(html[data-theme="winamp"]) .window-title {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 21px;
+  padding: 0 8px;
+  font-size: 8.5px;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--titlebar-ink);
+  background: linear-gradient(180deg, var(--titlebar-a), var(--titlebar-b));
+  border-bottom: 1px solid #000;
+}
+:where(html[data-theme="winamp"]) .window-title::after {
+  content: "─ □ ✕";
+  margin-left: auto;
+  letter-spacing: .12em;
+  color: var(--muted);
+}
+
+/* main window: a dense readout, not a masthead */
+:where(html[data-theme="winamp"]) .topbar { flex-wrap: wrap; gap: 6px 14px; }
+:where(html[data-theme="winamp"]) .brand .name { font-size: 11px; letter-spacing: .22em; }
+:where(html[data-theme="winamp"]) .freq { font-size: 25px; }
+:where(html[data-theme="winamp"]) .stationName { font-size: 9.5px; letter-spacing: .12em; }
+:where(html[data-theme="winamp"]) .onair { padding: 4px 8px; font-size: 9px; }
+:where(html[data-theme="winamp"]) .themebtn { height: 26px; padding: 0 8px; }
+:where(html[data-theme="winamp"]) .themebtn .theme-current { font-size: 9.5px; }
+:where(html[data-theme="winamp"]) .spacer { display: none; }
+:where(html[data-theme="winamp"]) .topmeta { margin-left: auto; }
+
+:where(html[data-theme="winamp"]) .now { gap: 10px; }
+:where(html[data-theme="winamp"]) .now-top { gap: 12px; }
+:where(html[data-theme="winamp"]) .art { width: 68px; height: 68px; }
+:where(html[data-theme="winamp"]) .now-meta .kicker { margin-bottom: 6px; font-size: 8.5px; }
+:where(html[data-theme="winamp"]) .track { font-size: 15px; letter-spacing: .01em; }
+:where(html[data-theme="winamp"]) .artist { font-size: 12px; margin-top: 4px; }
+:where(html[data-theme="winamp"]) .album { font-size: 9px; margin-top: 4px; }
+:where(html[data-theme="winamp"]) .progress-wrap { margin-top: 8px; }
+:where(html[data-theme="winamp"]) .bar-track { height: 9px; }
+:where(html[data-theme="winamp"]) .times { font-size: 10px; margin-top: 4px; }
+:where(html[data-theme="winamp"]) .viz { height: 44px; }
+:where(html[data-theme="winamp"]) .viz-row .eyebrow { font-size: 8.5px; }
+
+/* equaliser-sized tuner */
+:where(html[data-theme="winamp"]) .tuner { grid-template-columns: minmax(0, 1fr) 66px; gap: 12px; }
+:where(html[data-theme="winamp"]) .dialhead { margin-bottom: 8px; }
+:where(html[data-theme="winamp"]) .dialhead .eyebrow { font-size: 8.5px; }
+:where(html[data-theme="winamp"]) .scale { height: 42px; }
+:where(html[data-theme="winamp"]) .station-tick .lbl { display: none; }
+:where(html[data-theme="winamp"]) .station-tick .hz { font-size: 9px; }
+:where(html[data-theme="winamp"]) .knob { --knob-size: 52px; }
+:where(html[data-theme="winamp"]) .knoblabel { font-size: 8px; }
+
+/* station-browse window, shrunk to match the rest of the stack */
+:where(html[data-theme="winamp"]) .stations { gap: 6px; }
+:where(html[data-theme="winamp"]) .station-row { padding: 6px 4px; }
+:where(html[data-theme="winamp"]) .row-name { font-size: 11px; }
+:where(html[data-theme="winamp"]) .row-current { font-size: 10px; }
+:where(html[data-theme="winamp"]) .badge { font-size: 8px; }
+
+:where(html[data-theme="winamp"]) .transport { gap: 9px; }
+:where(html[data-theme="winamp"]) .tunebtn { height: 32px; font-size: 10px; letter-spacing: .16em; }
+:where(html[data-theme="winamp"]) .chip { padding: 4px 9px; font-size: 10.5px; }
+
+:where(html[data-theme="winamp"]) .dj { gap: 10px; }
+:where(html[data-theme="winamp"]) .dj-ava { width: 34px; height: 34px; font-size: 13px; }
+:where(html[data-theme="winamp"]) .dj-id .handle { font-size: 13px; }
+:where(html[data-theme="winamp"]) .dj-seg { grid-template-columns: 68px 1fr; gap: 9px; padding: 8px 0; }
+:where(html[data-theme="winamp"]) .dj-seg .tag { font-size: 8.5px; }
+:where(html[data-theme="winamp"]) .dj-seg .txt { font-size: 11px; line-height: 1.45; }
+
+/* playlist editor: mono, tight, green on black */
+:where(html[data-theme="winamp"]) .queue { padding: 30px 4px 8px; }
+:where(html[data-theme="winamp"]) .queue-head { padding: 0 6px; margin-bottom: 6px; }
+:where(html[data-theme="winamp"]) .item { padding: 3px 6px; border-radius: 0; gap: 8px; }
+:where(html[data-theme="winamp"]) .item .t1 { font-size: 11.5px; }
+:where(html[data-theme="winamp"]) .item .t2 { font-size: 10px; margin-top: 0; }
+:where(html[data-theme="winamp"]) .item .dur,
+:where(html[data-theme="winamp"]) .item .ord { font-size: 10px; }
+:where(html[data-theme="winamp"]) .history .scroll { max-height: 240px; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   5. ORBIT  (orbit-light · orbit-dark)
+   The broadcast desk: a full-width tuner strip, then three independent columns —
+   the dial and the rooms on the left, the programme (now playing, up next,
+   recently played) in the middle, and The Booth (the DJ log) running the full
+   height of the right rail. Every panel gets the same chrome: a bordered header
+   row with a mono annotation, flush edge-to-edge list rows below it.
+   ══════════════════════════════════════════════════════════════════════════ */
+:where(html[data-theme^="orbit"]) .console {
+  max-width: 1320px;
+  grid-template-columns: 300px minmax(0, 1fr) 340px;
+  grid-template-areas:
+    "topbar    topbar topbar"
+    "tuner     tuner  tuner"
+    "stations  now    dj"
+    "transport queue  dj"
+    "status    status status";
+  gap: 12px;
+}
+:where(html[data-theme^="orbit"]) .col { display: contents; }
+
+/* topbar: tighter, the readout shrunk toward the mock's 26px */
+:where(html[data-theme^="orbit"]) .topbar { padding: 13px 16px; gap: 20px; }
+:where(html[data-theme^="orbit"]) .brand .name { font-size: 13px; font-weight: 600; }
+:where(html[data-theme^="orbit"]) .freq { font-size: 26px; font-weight: 500; letter-spacing: -.02em; }
+:where(html[data-theme^="orbit"]) .freq .unit { font-size: 10px; }
+:where(html[data-theme^="orbit"]) .stationName { font-size: 12px; letter-spacing: .1em; }
+:where(html[data-theme^="orbit"]) .onair { padding: 5px 10px; font-size: 10px;  border-radius: var(--radius-pill); }
+:where(html[data-theme^="orbit"]) .clock { font-family: var(--font-num); font-size: 13px; }
+
+/* tuner: a low strip with the knob riding inline on the right */
+:where(html[data-theme^="orbit"]) .tuner {
+  padding: 12px 16px 14px;
+  grid-template-columns: minmax(0, 1fr) 120px;
+  gap: 18px;
+}
+:where(html[data-theme^="orbit"]) .dialhead { margin-bottom: 8px; }
+:where(html[data-theme^="orbit"]) .dialhead .eyebrow-faint { font-family: var(--font-num); font-size: 10px; letter-spacing: .04em; text-transform: none; }
+:where(html[data-theme^="orbit"]) .scale { height: 46px; }
+:where(html[data-theme^="orbit"]) .station-tick .hz { font-family: var(--font-num); }
+:where(html[data-theme^="orbit"]) .knobwrap { flex-direction: row; justify-content: center; gap: 10px; }
+:where(html[data-theme^="orbit"]) .knob { --knob-size: 52px; }
+:where(html[data-theme^="orbit"]) .knob .pointer { width: 2px; }
+
+/* shared header-row chrome: every list panel opens with a bordered strip */
+:where(html[data-theme^="orbit"]) .stations-head,
+:where(html[data-theme^="orbit"]) .queue-head {
+  padding: 11px 14px;
+  margin-bottom: 0;
+  border-bottom: var(--border-w) solid var(--line);
+}
+:where(html[data-theme^="orbit"]) .queue-head .n { font-family: var(--font-num); }
+
+/* ON THE DIAL — flush rows, the browsed station lit by a 2px left rail */
+:where(html[data-theme^="orbit"]) .stations { padding: 0; gap: 0; overflow: hidden; }
+:where(html[data-theme^="orbit"]) .station-row {
+  padding: 11px 12px 11px 14px;
+  border-radius: 0;
+  border-left: 2px solid transparent;
+}
+:where(html[data-theme^="orbit"]) .station-row.browsed { border-left-color: var(--accent); }
+:where(html[data-theme^="orbit"]) .row-freq { font-weight: 500; }
+:where(html[data-theme^="orbit"]) .row-name { font-weight: 600; letter-spacing: 0; }
+:where(html[data-theme^="orbit"]) .row-bar { border: none; height: 3px; }
+:where(html[data-theme^="orbit"]) .stations-empty { padding: 12px 14px; }
+
+/* NOW ON AIR — the hero card */
+:where(html[data-theme^="orbit"]) .now { padding: 16px; gap: 16px; }
+:where(html[data-theme^="orbit"]) .now-top { gap: 18px; }
+:where(html[data-theme^="orbit"]) .art { width: 190px; height: 190px; }
+:where(html[data-theme^="orbit"]) .track { font-size: 30px; font-weight: 600; letter-spacing: -.02em; }
+:where(html[data-theme^="orbit"]) .artist { font-size: 16px; margin-top: 4px; }
+:where(html[data-theme^="orbit"]) .bar-track { height: 4px; border: none; }
+:where(html[data-theme^="orbit"]) .times { font-family: var(--font-num); }
+:where(html[data-theme^="orbit"]) .viz { height: 22px; }
+
+/* UP NEXT + RECENTLY PLAYED — flush rows under bordered headers, mono numerals */
+:where(html[data-theme^="orbit"]) .queue { padding: 0; overflow: hidden; }
+:where(html[data-theme^="orbit"]) .list-header { display: grid; padding: 7px 14px; font-size: 9px; letter-spacing: .14em; background: var(--panel-hi); }
+:where(html[data-theme^="orbit"]) .item { padding: 9px 14px; border-radius: 0; border-bottom: var(--border-w) solid var(--line); }
+:where(html[data-theme^="orbit"]) .item .ord,
+:where(html[data-theme^="orbit"]) .item .dur,
+:where(html[data-theme^="orbit"]) .item.past .when { font-family: var(--font-num); }
+:where(html[data-theme^="orbit"]) .item .t1 { font-weight: 500; }
+:where(html[data-theme^="orbit"]) .item.voice { background: var(--voice-soft); }
+:where(html[data-theme^="orbit"]) .divider { margin: 0; height: 0; }
+:where(html[data-theme^="orbit"]) .history-toggle { padding: 11px 14px; border-radius: 0; }
+:where(html[data-theme^="orbit"]) .history-toggle .n { font-family: var(--font-num); }
+:where(html[data-theme^="orbit"]) .history .scroll { max-height: 232px; }
+:where(html[data-theme^="orbit"]) .item.past { opacity: 1; }
+:where(html[data-theme^="orbit"]) .item.past .t2,
+:where(html[data-theme^="orbit"]) .item.past .dur { color: var(--faint); }
+
+/* THE BOOTH — the DJ panel stretches the full right rail, log scrolls inside */
+:where(html[data-theme^="orbit"]) .dj {
+  padding: 0;
+  gap: 0;
+  align-self: stretch;
+  overflow: hidden;
+}
+:where(html[data-theme^="orbit"]) .dj-head { padding: 14px; border-bottom: var(--border-w) solid var(--line); }
+:where(html[data-theme^="orbit"]) .dj-ava { border-radius: var(--radius-ava); }
+:where(html[data-theme^="orbit"]) .dj-status { font-family: var(--font-num); border: none; padding: 0; letter-spacing: .04em; text-transform: none; }
+:where(html[data-theme^="orbit"]) .dj-log { border-top: none; flex: 1; min-height: 0; max-height: 620px; overflow-y: auto; }
+:where(html[data-theme^="orbit"]) .dj-seg {
+  grid-template-columns: 46px 1fr;
+  gap: 10px;
+  padding: 13px 14px;
+  margin: 0;
+}
+:where(html[data-theme^="orbit"]) .dj-seg .tag { font-family: var(--font-num); font-size: 11px; letter-spacing: .02em; text-transform: none; }
+:where(html[data-theme^="orbit"]) .dj-seg .txt { font-size: 13px; line-height: 1.55; }
+:where(html[data-theme^="orbit"]) .dj-seg.now-seg { background: var(--voice-soft); border-radius: 0; }
+
+/* ROOMS & DEVICES — tune-in control plus the target picker as one card */
+:where(html[data-theme^="orbit"]) .transport { padding: 14px; }
+:where(html[data-theme^="orbit"]) .tunebtn { letter-spacing: .14em; font-weight: 500; height: 42px; }
+
+:where(html[data-theme^="orbit"]) .statusbar {
+  display: flex;
+  font-family: var(--font-num);
+  font-size: 11px;
+  border-radius: var(--radius);
+  padding: 9px 14px;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   6. PULSE  (pulse-deck)
+   Art-led and colour-led: the accent is the browsed station's hue (see the
+   pulse-deck token block), the now-playing card is mostly cover art, and the
+   frequency is a big outlined numeral. No dial — the station list is the tuner.
+   Three columns on desktop; on a phone it becomes the deck (see the end of
+   this file).
+   ══════════════════════════════════════════════════════════════════════════ */
+:where(html[data-theme^="pulse"]) .console {
+  max-width: 1320px;
+  grid-template-columns: 300px minmax(0, 1fr) 360px;
+  grid-template-areas:
+    "topbar    topbar topbar"
+    "stations  now    dj"
+    "transport queue  dj"
+    "status    status status";
+  gap: 14px;
+}
+:where(html[data-theme^="pulse"]) .col { display: contents; }
+:where(html[data-theme^="pulse"]) .tuner { display: none; }
+:where(html[data-theme^="pulse"]) .panel { border-radius: var(--radius); }
+
+:where(html[data-theme^="pulse"]) .topbar { padding: 14px 20px; }
+:where(html[data-theme^="pulse"]) .brand .name { font-family: var(--font-display); font-size: 15px; font-weight: 700; }
+:where(html[data-theme^="pulse"]) .freq {
+  font-family: var(--font-display);
+  font-size: 40px; font-weight: 700; letter-spacing: -.03em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--accent);
+}
+:where(html[data-theme^="pulse"]) .freq .unit { color: var(--accent); -webkit-text-stroke: 0; font-size: 11px; }
+:where(html[data-theme^="pulse"]) .stationName { font-family: var(--font-display); font-size: 13px; letter-spacing: .02em; text-transform: none; }
+:where(html[data-theme^="pulse"]) .onair { border-radius: var(--radius-pill); padding: 5px 11px; font-size: 10px; }
+:where(html[data-theme^="pulse"]) .themebtn { border-radius: var(--radius-pill); }
+
+:where(html[data-theme^="pulse"]) .stations { padding: 10px; }
+:where(html[data-theme^="pulse"]) .station-row { border-top: none; border-radius: var(--radius-sm); }
+:where(html[data-theme^="pulse"]) .row-freq { font-family: var(--font-display); }
+:where(html[data-theme^="pulse"]) .row-name { font-weight: 600; letter-spacing: 0; }
+:where(html[data-theme^="pulse"]) .row-bar { border: none; height: 3px; }
+
+:where(html[data-theme^="pulse"]) .now { padding: 18px; gap: 18px; }
+:where(html[data-theme^="pulse"]) .now-top { gap: 22px; }
+:where(html[data-theme^="pulse"]) .art {
+  width: 260px; height: 260px;
+  box-shadow: 0 24px 60px -24px var(--accent-glow);
+}
+:where(html[data-theme^="pulse"]) .track { font-size: 36px; letter-spacing: -.03em; }
+:where(html[data-theme^="pulse"]) .artist { font-weight: 500; }
+:where(html[data-theme^="pulse"]) .bar-track { height: 4px; border: none; }
+
+:where(html[data-theme^="pulse"]) .tunebtn { border-radius: var(--radius-pill); height: 50px; letter-spacing: .12em; }
+:where(html[data-theme^="pulse"]) .chip { border-radius: var(--radius-pill); }
+
+:where(html[data-theme^="pulse"]) .queue { padding: 16px; }
+:where(html[data-theme^="pulse"]) .item { border-radius: var(--radius-sm); }
+:where(html[data-theme^="pulse"]) .dj-log { max-height: 620px; overflow-y: auto; }
+:where(html[data-theme^="pulse"]) .dj-seg.now-seg { border-radius: var(--radius-sm); }
+:where(html[data-theme^="pulse"]) .statusbar { border-radius: var(--radius-pill); }
+:where(html[data-theme^="pulse"]) .setup-warning-strip { max-width: 1320px; border-radius: var(--radius-pill); }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   RESPONSIVE
+   Plain selectors, no theme scoping: because the layouts above are wrapped in
+   :where(), everything here outranks them without !important.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* tablet — every layout folds to one column, chrome intact.
+   .col steps aside everywhere here so one area list covers all four layouts.
+   The tuner (dial + knob) disappears with the fold: it duplicates what the
+   station rows already do — browse by tapping — and what's airing is the most
+   interesting thing on a small screen, so Now Playing leads. Hidden, not
+   removed: the knob's elements stay in the DOM for the JS that wires them. */
+@media (max-width: 1000px) {
+  .col { display: contents; }
+  .tuner { display: none; }
+  .console {
+    max-width: 720px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "topbar"
+      "now"
+      "stations"
+      "transport"
+      "dj"
+      "queue"
+      "status";
+  }
+  .queue { position: static; max-height: none; }
+  .art { width: 150px; height: 150px; }
+  .now-top { flex-direction: row; }
+  .transport .row { width: auto; flex: 1; }
+
+  /* Switch the rooms picker into a real disclosure (it is forced open above this width — see
+     .rooms-drawer in aux-radio.css). Two labelled chip groups are a third of a phone viewport
+     spent on a control used once a session, and on orbit's TUNE tab the transport is pinned to
+     the bottom of the screen, so that cost is paid on every scroll. Collapsed, the head carries
+     the current selection instead. RoomsDrawer (aux-radio.js) toggles `.open`; it is wired at
+     every width and simply has nothing to do above this one. */
+  .rooms-drawer { grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+  .rooms-drawer.open { grid-template-rows: 1fr; }
+  .rooms-toggle { cursor: pointer; }
+  .rooms-toggle .chev { display: inline; }
+  .rooms-summary { display: block; }
+}
+
+/* phone */
+@media (max-width: 620px) {
+  body { padding: 12px; }
+  .console { gap: 10px; }
+
+  .topbar { flex-wrap: wrap; gap: 10px 14px; padding: 12px 14px; }
+  .spacer { display: none; }
+  .topmeta { margin-left: auto; }
+  .themebtn .theme-current { display: none; }
+  /* Glyph + temperature only: the place name is the one part of the chip a phone can drop and
+     still say something true, and the topbar has no room to wrap a third meta item. */
+  .weather-place { display: none; }
+  .freq { font-size: 26px; }
+  .stationName { font-size: 10px; letter-spacing: .12em; }
+
+  .now, .dj, .queue, .transport, .stations { padding: 14px; }
+  .now-top { gap: 14px; }
+  .art { width: 96px; height: 96px; }
+  .track { font-size: 19px; }
+  .artist { font-size: 14px; }
+  .viz { height: 34px; }
+  .viz-row { flex-direction: column; align-items: stretch; gap: 6px; }
+
+  .dj-seg { grid-template-columns: 58px 1fr; gap: 10px; }
+  .dj-seg .txt { font-size: 12px; }
+  .history .scroll { max-height: 260px; }
+
+  .transport { position: static; flex-direction: column; align-items: stretch; }
+  .statusbar { flex-wrap: wrap; gap: 6px 10px; }
+  .statusbar .cell + .cell { padding-left: 10px; }
+}
+
+/* Last word: the layouts whose seams *are* the design keep them at every width,
+   and the winamp titlebar keeps its clearance no matter what padding is set. */
+@media (max-width: 1000px) {
+  :where(html[data-theme="foobar"]) .console { gap: 1px; }
+  :where(html[data-theme="winamp"]) .console { gap: 0; }
+  :where(html[data-theme="winamp"]) .panel,
+  :where(html[data-theme="winamp"]) .queue { padding-top: 30px; }
+}
+
+/* ORBIT on small screens becomes the mock's tabbed phone app: a fixed bottom
+   tab bar (NOW / TUNE / BOOTH) and one section's panels visible at a time.
+   MobileTabs (aux-radio.js) mirrors the choice onto body[data-mobile-tab].
+   Scoped without :where() on purpose — these must outrank the shared stacking
+   rules above regardless of source-order churn.
+
+   Panel -> the tabs it appears on:
+
+     .now        NOW
+     .stations   TUNE
+     .queue      TUNE
+     .transport  NOW and TUNE     (tune out from one, tune in on the other)
+     .dj         BOOTH
+
+   Written as one :not() rule per *panel* rather than the display:none union of
+   every (tab, panel) pair it replaced: that union was 17 selectors for 4 tabs,
+   grew quadratically, and stated the complement of the design rather than the
+   design. Each line here reads as "this panel belongs to these tabs", which is
+   checkable against the table above by eye.
+
+   Why :not() rather than hide-everything + show-per-tab: the panels have four
+   different display values (.now/.stations/.dj/.transport flex, .queue flex with
+   min-height), so a blanket `display: none` has no single value to restore.
+   Hiding only the non-members sidesteps that. */
+@media (max-width: 1000px) {
+  html[data-theme^="orbit"] {
+    /* One source for the fixed bar's footprint: the .mtab row plus whatever the
+       iOS home indicator claims (see .mobiletabs' own padding-bottom). The
+       page's end padding derives from it, so the last panel scrolls clear of
+       the bar instead of ending underneath it. */
+    --tabbar-h: calc(60px + env(safe-area-inset-bottom, 0px));
+  }
+  html[data-theme^="orbit"] body { padding-bottom: calc(var(--tabbar-h) + 24px); }
+  html[data-theme^="orbit"] .mobiletabs { display: grid; }
+  html[data-theme^="orbit"] .statusbar { display: none; }
+  html[data-theme^="orbit"] .dj-log { max-height: none; }
+
+  /* The shared fold above orders the column now/stations/transport/dj/queue.
+     TUNE needs the queue *above* the transport — you read up-next, then commit —
+     and the transport pins to the bottom of the viewport regardless. */
+  html[data-theme^="orbit"] .console {
+    grid-template-areas:
+      "topbar"
+      "now"
+      "stations"
+      "queue"
+      "transport"
+      "dj"
+      "status";
+  }
+
+  html[data-theme^="orbit"] body:not([data-mobile-tab="now"]) .now { display: none; }
+  html[data-theme^="orbit"] body:not([data-mobile-tab="tune"]) .stations { display: none; }
+  html[data-theme^="orbit"] body:not([data-mobile-tab="tune"]) .queue { display: none; }
+  html[data-theme^="orbit"] body:not([data-mobile-tab="now"]):not([data-mobile-tab="tune"]) .transport { display: none; }
+  html[data-theme^="orbit"] body:not([data-mobile-tab="booth"]) .dj { display: none; }
+}
+
+/* At phone width .viz-row stacks into a column, which turns .viz's flex:1 from
+   "fill the row" into "grow to fill the panel" — every theme inherits that tall
+   full-screen visualizer. Orbit's mock keeps the signal meter a slim strip, so
+   only orbit opts out of the vertical grow. */
+@media (max-width: 620px) {
+  html[data-theme^="orbit"] .viz { flex: none; }
+}
+
+/* PULSE on small screens is the deck: one station per screen, art edge to edge
+   with the title on a scrim over it, the frequency as a huge outlined numeral
+   under it and the Tune in button at the bottom. A rail of actions floats over
+   the right edge of the art — Rooms (the rooms toggle, its drawer turned into a
+   bottom sheet) above the three tabs. A horizontal swipe on the art steps
+   station (DeckSwipe in aux-radio.js).
+   TUNE (stations, up next, history) and BOOTH are sheets in place of the deck.
+
+   The topbar dissolves (display: contents) so its pieces can sit in different
+   places: the brand and the meta (theme picker, clock) float over the top of
+   the art, the frequency and ON AIR sit under it. They overlap the art by
+   sharing its grid row, which is why .now spans from head-start.
+
+   Panel -> the tabs it appears on (same :not() idiom as orbit's block above):
+
+     .now, .freqblock, .onair   NOW
+     .stations                  TUNE
+     .queue                     TUNE
+     .transport                 NOW and TUNE
+     .dj                        BOOTH */
+@media (max-width: 1000px) {
+  html[data-theme^="pulse"] {
+    --art-h: 56svh;
+    /* Each rail button is a 48px disc over a one-line label; the Rooms button
+       stacks on top of the three tabs, so its offset derives from these. */
+    --rail-btn-h: 66px;
+    --rail-gap: 8px;
+    --rail-bottom: calc(100svh - var(--art-h) + 14px);
+    --glass: rgba(11, 13, 18, .42);
+  }
+  html[data-theme^="pulse"] body {
+    padding: 0 0 calc(env(safe-area-inset-bottom, 0px) + 24px);
+  }
+  html[data-theme^="pulse"] .console {
+    gap: 0;
+    max-width: none;
+    grid-template-areas:
+      "head"
+      "now"
+      "freq"
+      "stations"
+      "queue"
+      "transport"
+      "dj";
+  }
+  html[data-theme^="pulse"] .statusbar { display: none; }
+
+  /* ── setup warning: a one-line glass pill under the header; the wizard holds the detail ── */
+  html[data-theme^="pulse"] .setup-warning-strip {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 62px);
+    left: 12px; right: 12px;
+    z-index: 25;
+    margin: 0;
+    padding: 6px 6px 6px 14px;
+    gap: 6px;
+    border-radius: var(--radius-pill);
+    border: var(--border-w) solid rgba(255, 180, 74, .35);
+    background: rgba(11, 13, 18, .62);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  html[data-theme^="pulse"] .setup-strip-messages {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    color: #ffd08a;
+  }
+  html[data-theme^="pulse"] .setup-strip-open-wizard,
+  html[data-theme^="pulse"] .setup-strip-recheck { height: 30px; border-radius: var(--radius-pill); font-size: 10px; padding: 0 10px; }
+
+  /* ── the topbar, taken apart ── */
+  html[data-theme^="pulse"] .topbar { display: contents; }
+  html[data-theme^="pulse"] .topbar .window-title,
+  html[data-theme^="pulse"] .topbar .spacer { display: none; }
+  html[data-theme^="pulse"] .brand,
+  html[data-theme^="pulse"] .topmeta {
+    grid-area: head;
+    align-self: start;
+    z-index: 2;
+    margin: calc(env(safe-area-inset-top, 0px) + 12px) 12px 0;
+    padding: 0 12px;
+    min-height: 38px;
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  html[data-theme^="pulse"] .brand { justify-self: start; align-items: center; }
+  html[data-theme^="pulse"] .topmeta { justify-self: end; gap: 10px; color: #fff; }
+  html[data-theme^="pulse"] .clock { color: #fff; letter-spacing: .04em; }
+  html[data-theme^="pulse"] .themebtn { border: none; background: transparent; padding: 0; }
+
+  html[data-theme^="pulse"] .freqblock {
+    grid-area: freq;
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 14px 20px 4px;
+    min-width: 0;
+  }
+  html[data-theme^="pulse"] .freq { font-size: 76px; line-height: .9; -webkit-text-stroke-width: 2px; }
+  html[data-theme^="pulse"] .freq .unit { font-size: 13px; margin-left: 6px; }
+  html[data-theme^="pulse"] .stationName { font-size: 14px; letter-spacing: 0; }
+  html[data-theme^="pulse"] .onair {
+    grid-area: freq;
+    justify-self: end; align-self: start;
+    margin: 18px 20px 0 0;
+  }
+
+  /* ── NOW: the card ── */
+  html[data-theme^="pulse"] .now {
+    grid-row: head-start / now-end;
+    padding: 0; gap: 0;
+    border: none;
+    border-radius: 0 0 28px 28px;
+    overflow: hidden;
+    background: var(--panel);
+  }
+  html[data-theme^="pulse"] .now .window-title { display: none; }
+  html[data-theme^="pulse"] .now-top {
+    display: block;
+    position: relative;
+    height: var(--art-h);
+    touch-action: pan-y;
+  }
+  /* legibility scrims: under the header at the top, under the title at the bottom */
+  html[data-theme^="pulse"] .now-top::after {
+    content: "";
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(0, 0, 0, .5) 0, transparent 22%, transparent 44%, rgba(11, 13, 18, .9) 100%);
+  }
+  html[data-theme^="pulse"] .art {
+    display: block;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  html[data-theme^="pulse"] .now-meta {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    z-index: 1;
+    padding: 0 88px 16px 20px;
+    color: #fff;
+  }
+  html[data-theme^="pulse"] .track {
+    font-size: 30px;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  html[data-theme^="pulse"] .artist { font-size: 16px; }
+  html[data-theme^="pulse"] .album { color: #fff; opacity: .7; }
+  html[data-theme^="pulse"] .times { color: rgba(255, 255, 255, .8); }
+  html[data-theme^="pulse"] .bar-track { background: rgba(255, 255, 255, .2); }
+  html[data-theme^="pulse"] .viz-row { padding: 12px 20px 14px; flex-direction: row; align-items: center; }
+  html[data-theme^="pulse"] .viz { flex: 1; height: 26px; }
+
+  /* ── right rail: Rooms over the three tabs ── */
+  html[data-theme^="pulse"] .mobiletabs {
+    display: grid;
+    grid-auto-flow: row;
+    gap: var(--rail-gap);
+    left: auto; right: 8px;
+    bottom: var(--rail-bottom);
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+  html[data-theme^="pulse"] .mtab,
+  html[data-theme^="pulse"] .rooms-toggle {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px;
+    width: 64px; height: var(--rail-btn-h);
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #fff;
+    font-family: var(--font-ui);
+    font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, .65);
+  }
+  html[data-theme^="pulse"] .mtab-ic,
+  html[data-theme^="pulse"] .rooms-toggle .chev {
+    flex: none;
+    position: relative;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: var(--border-w) solid rgba(255, 255, 255, .14);
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  html[data-theme^="pulse"] .mtab-ic::before { inset: 16px; }
+  html[data-theme^="pulse"] .mtab-ic-dial::before { inset: 17px; }
+  html[data-theme^="pulse"] .mtab[aria-current="true"] .mtab-ic { background: var(--accent); border-color: transparent; color: var(--on-accent); }
+
+  html[data-theme^="pulse"] .rooms-head { display: contents; }
+  html[data-theme^="pulse"] .rooms-toggle {
+    position: fixed;
+    right: 8px;
+    bottom: calc(var(--rail-bottom) + 3 * (var(--rail-btn-h) + var(--rail-gap)));
+    z-index: 30;
+    flex: none;
+  }
+  html[data-theme^="pulse"] .rooms-toggle .lbl { font-size: 0; }
+  html[data-theme^="pulse"] .rooms-toggle .lbl::after { content: "Rooms"; font-size: 11px; color: #fff; letter-spacing: 0; text-transform: none; }
+  html[data-theme^="pulse"] .rooms-toggle .rooms-summary { display: none; }
+  /* the disc's glyph: a speaker — a rounded body with a cone */
+  html[data-theme^="pulse"] .rooms-toggle .chev { display: block; font-size: 0; transform: none; }
+  html[data-theme^="pulse"] .rooms-toggle .chev::before,
+  html[data-theme^="pulse"] .rooms-toggle .chev::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); }
+  html[data-theme^="pulse"] .rooms-toggle .chev::before { top: 13px; width: 14px; height: 20px; border: 2px solid #fff; border-radius: 4px; }
+  html[data-theme^="pulse"] .rooms-toggle .chev::after { top: 23px; width: 6px; height: 6px; border: 2px solid #fff; border-radius: 50%; }
+  html[data-theme^="pulse"] .rooms-toggle.open .chev { background: var(--accent); }
+
+  /* ── the rooms sheet ── */
+  html[data-theme^="pulse"] .rooms-drawer {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    top: 28svh;
+    z-index: 50;
+    display: block;
+    padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 20px);
+    overflow-y: auto;
+    border-radius: 28px 28px 0 0;
+    background: var(--panel);
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .5);
+    transform: translateY(105%);
+    visibility: hidden;
+    transition: transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .3s;
+  }
+  html[data-theme^="pulse"] .rooms-drawer.open {
+    transform: none;
+    visibility: visible;
+    transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+  }
+  html[data-theme^="pulse"] .rooms-drawer .inner { overflow: visible; }
+  html[data-theme^="pulse"] .rooms-sheet-head {
+    display: flex; align-items: center; gap: 8px;
+    min-height: 60px;
+    padding-right: 52px;
+  }
+  html[data-theme^="pulse"] .rooms-sheet-title { flex: 1; font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+  html[data-theme^="pulse"] .rooms-close {
+    width: 40px; height: 40px;
+    border: none; border-radius: 50%;
+    background: var(--panel-hi);
+    color: var(--text);
+    font-size: 22px; line-height: 1;
+    cursor: pointer;
+  }
+  /* Refresh sits in the sheet's header, left of the close button. It is the toggle's
+     sibling in the markup, so it is placed over the sheet rather than inside it. */
+  html[data-theme^="pulse"] .target-refresh { display: none; }
+  html[data-theme^="pulse"] .rooms:has(.rooms-drawer.open) .target-refresh {
+    display: flex;
+    position: fixed;
+    top: calc(28svh + 10px); right: 64px;
+    z-index: 51;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+  }
+  html[data-theme^="pulse"] .rooms-sheet-head { padding-right: 52px; }
+  html[data-theme^="pulse"] .chip { min-height: 40px; border-radius: 14px; }
+
+  /* ── NOW's lower half: the frequency, then Tune in ── */
+  html[data-theme^="pulse"] body[data-mobile-tab="now"] .transport {
+    margin: 0; padding: 8px 20px 0;
+    background: transparent; border: none; box-shadow: none;
+  }
+  html[data-theme^="pulse"] .tunebtn { height: 56px; border-radius: 20px; font-family: var(--font-display); font-size: 14px; }
+
+  /* ── sheets: TUNE and BOOTH, clear of the right rail ── */
+  html[data-theme^="pulse"] .stations,
+  html[data-theme^="pulse"] .queue,
+  html[data-theme^="pulse"] .transport,
+  html[data-theme^="pulse"] .dj {
+    margin: 12px 80px 0 12px;
+    border-radius: 24px;
+  }
+  html[data-theme^="pulse"] body:not([data-mobile-tab="now"]) .console { padding-top: calc(env(safe-area-inset-top, 0px) + 50px); }
+  /* the setup pill floats under the header, so the sheets start below it too */
+  html[data-theme^="pulse"] body:not([data-mobile-tab="now"]) .setup-warning-strip:not([hidden]) + .console { padding-top: calc(env(safe-area-inset-top, 0px) + 100px); }
+  html[data-theme^="pulse"] .transport { flex-direction: column; align-items: stretch; }
+  html[data-theme^="pulse"] .dj-log { max-height: none; }
+
+  html[data-theme^="pulse"] body:not([data-mobile-tab="now"]) .now,
+  html[data-theme^="pulse"] body:not([data-mobile-tab="now"]) .freqblock,
+  html[data-theme^="pulse"] body:not([data-mobile-tab="now"]) .onair { display: none; }
+  html[data-theme^="pulse"] body:not([data-mobile-tab="tune"]) .stations { display: none; }
+  html[data-theme^="pulse"] body:not([data-mobile-tab="tune"]) .queue { display: none; }
+  html[data-theme^="pulse"] body:not([data-mobile-tab="now"]):not([data-mobile-tab="tune"]) .transport { display: none; }
+  html[data-theme^="pulse"] body:not([data-mobile-tab="booth"]) .dj { display: none; }
+}
+
+@media (max-width: 620px) {
+  html[data-theme^="pulse"] body { padding: 0 0 calc(env(safe-area-inset-bottom, 0px) + 24px); }
+  html[data-theme^="pulse"] .brand .name { font-size: 13px; }
+}

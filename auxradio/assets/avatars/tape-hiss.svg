@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Tape Hiss">
+  <rect width="64" height="64" fill="#8a7a2e"/>
+  <g fill="#f5efd8">
+    <rect x="0" y="8" width="44" height="6"/>
+    <rect x="20" y="20" width="44" height="6"/>
+    <rect x="0" y="32" width="52" height="6"/>
+    <rect x="12" y="44" width="52" height="6"/>
+  </g>
+  <g fill="#2d2a1c">
+    <rect x="48" y="8" width="16" height="6"/>
+    <rect x="0" y="20" width="14" height="6"/>
+    <rect x="56" y="32" width="8" height="6"/>
+    <rect x="0" y="44" width="8" height="6"/>
+    <rect x="0" y="56" width="64" height="6"/>
+  </g>
+</svg>

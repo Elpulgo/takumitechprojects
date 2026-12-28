@@ -1,0 +1,629 @@
+/* ============================================================================
+   AUX RADIO — theme tokens
+   ----------------------------------------------------------------------------
+   Every theme is a complete implementation of one token contract. aux-radio.css
+   never names a colour, so adding a sixth theme means adding one block here
+   plus one entry in the THEMES registry in aux-radio.js — nothing else.
+
+   TOKEN CONTRACT
+   ──────────────
+   Surfaces   --bg --panel --panel-hi --sunken --glow1 --glow2
+   Lines      --line --line-hi
+   Ink        --text --muted --faint
+   Accent     --accent --accent-dim --accent-glow --accent-soft --on-accent
+   Voice      --voice --voice-dim --voice-soft          (the DJ / on-mic hue)
+   Alert      --onair --onair-glow
+   Depth      --shadow --panel-inset --sunken-inset --btn-bevel
+   Chrome     --stripe                               (alternating list rows)
+              --titlebar-a --titlebar-b --titlebar-ink   (windowed layouts)
+   Controls   --knob-a --knob-b --grip-a --grip-b --cap-a --cap-b --knob-shadow
+              --knob-bezel   (the knob's full box-shadow: drop + rim rings.
+                              A ring painted in --bg only reads as a recess when
+                              the knob sits on the page background, so each
+                              theme states its own rather than sharing one.)
+   Spectrum   --viz-top --viz-bot --viz-peak            (read by the canvas)
+   Type       --font-ui --font-display --font-num
+              --ls-brand --tt-brand --ls-eyebrow --tt-eyebrow --display-glow
+   Shape      --radius --radius-sm --radius-pill --radius-art --radius-ava
+              --border-w --scale-grid
+   Swatch     --sw1 --sw2 --sw3                         (theme-picker chip)
+
+   NOTE: tokens consumed inside a *comma-separated* box-shadow list must always
+   be a valid shadow, never the keyword `none` — hence `0 0 0 0 transparent`.
+   ========================================================================== */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CONSOLE DARK — the original amber-VFD hi-fi console. Also the :root default.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root,
+:root[data-theme="console-dark"],
+:root[data-theme="orbit-console-dark"] {
+  color-scheme: dark;
+
+  --bg:         #08080a;
+  --panel:      #121217;
+  --panel-hi:   #17171e;
+  --sunken:     #0e0e13;
+  --glow1:      #14141b;
+  --glow2:      #101018;
+
+  --line:       #202027;
+  --line-hi:    #2c2c36;
+
+  --text:       #ece7dd;
+  --muted:      #7b766d;
+  --faint:      #4a4640;
+
+  --accent:     #ffb347;
+  --accent-dim: #6f5027;
+  --accent-glow: rgba(255, 179, 71, .5);
+  --accent-soft: rgba(255, 179, 71, .08);
+  --on-accent:  #17120a;
+
+  --voice:      #47e3c4;
+  --voice-dim:  #1f5a50;
+  --voice-soft: rgba(71, 227, 196, .09);
+
+  --onair:      #ff4d3d;
+  --onair-glow: rgba(255, 77, 61, .55);
+
+  --shadow:       0 18px 40px -24px #000;
+  --panel-inset:  inset 0 1px 0 rgba(255, 255, 255, .03);
+  --sunken-inset: 0 0 0 0 transparent;
+  --btn-bevel:    0 0 0 0 transparent;
+
+  --stripe:        rgba(255, 255, 255, .025);
+  --titlebar-a:    var(--panel-hi);
+  --titlebar-b:    var(--panel);
+  --titlebar-ink:  var(--text);
+
+  --knob-a:      #24242c;
+  --knob-b:      #101015;
+  --grip-a:      #1a1a20;
+  --grip-b:      #101015;
+  --cap-a:       #2a2a33;
+  --cap-b:       #131318;
+  --knob-shadow: #000;
+  --knob-bezel:  0 10px 22px -10px var(--knob-shadow),
+                 0 0 0 6px var(--bg), 0 0 0 7px var(--line);
+
+  --viz-top:  rgba(255, 179, 71, .95);
+  --viz-bot:  rgba(255, 179, 71, .22);
+  --viz-peak: rgba(255, 205, 120, .9);
+
+  --font-ui:      ui-monospace, "Cascadia Mono", "SF Mono", "DejaVu Sans Mono", Menlo, monospace;
+  --font-display: var(--font-ui);
+  --font-num:     var(--font-ui);
+  --ls-brand:     .34em;
+  --tt-brand:     uppercase;
+  --ls-eyebrow:   .28em;
+  --tt-eyebrow:   uppercase;
+  --display-glow: 0 0 16px var(--accent-glow);
+
+  --radius:      10px;
+  --radius-sm:   6px;
+  --radius-pill: 99px;
+  --radius-art:  8px;
+  --radius-ava:  50%;
+  --border-w:    1px;
+  --scale-grid:  repeating-linear-gradient(90deg, transparent 0 39px, var(--line) 39px 40px);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CONSOLE LIGHT — same console, daylight. Warm paper, burnt-orange display.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root[data-theme="console-light"],
+:root[data-theme="orbit-console-light"] {
+  color-scheme: light;
+
+  --bg:         #f2efe6;
+  --panel:      #f9f6ef;
+  --panel-hi:   #ffffff;
+  --sunken:     #ece5d7;
+  --glow1:      #ffffff;
+  --glow2:      #ece4d3;
+
+  --line:       #e4dfd2;
+  --line-hi:    #d5cebd;
+
+  --text:       #262119;
+  --muted:      #7c7568;
+  --faint:      #a89f8c;
+
+  --accent:     #b5620a;
+  --accent-dim: #c9a674;
+  --accent-glow: rgba(181, 98, 10, .20);
+  --accent-soft: rgba(181, 98, 10, .09);
+  --on-accent:  #fff7ec;
+
+  --voice:      #0c8b76;
+  --voice-dim:  #94c9bd;
+  --voice-soft: rgba(12, 139, 118, .09);
+
+  --onair:      #d43a2a;
+  --onair-glow: rgba(212, 58, 42, .35);
+
+  --shadow:       0 14px 34px -24px rgba(70, 55, 25, .55);
+  --panel-inset:  inset 0 1px 0 rgba(255, 255, 255, .8);
+  --sunken-inset: inset 0 1px 2px rgba(70, 55, 25, .10);
+  --btn-bevel:    0 0 0 0 transparent;
+  --stripe:       rgba(70, 55, 25, .04);
+
+  --knob-a:      #f4efe4;
+  --knob-b:      #d3ccbb;
+  --grip-a:      #e6e0d2;
+  --grip-b:      #d0c8b6;
+  --cap-a:       #ffffff;
+  --cap-b:       #e0d9c8;
+  --knob-shadow: rgba(70, 55, 25, .35);
+
+  --viz-top:  rgba(181, 98, 10, .92);
+  --viz-bot:  rgba(181, 98, 10, .18);
+  --viz-peak: rgba(140, 74, 0, .85);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   FOOBAR2000 — the grey utilitarian one. Flat panels, hairline rules, dense
+   rows, selection blue used sparingly. Modernised: cooler neutrals, real
+   spacing, a system UI face instead of 11px Tahoma.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root[data-theme="foobar"] {
+  color-scheme: light;
+
+  --bg:         #e6e9ec;
+  --panel:      #f6f7f9;
+  --panel-hi:   #ffffff;
+  --sunken:     #dde2e8;
+  --glow1:      #ffffff;
+  --glow2:      #dde3e9;
+
+  --line:       #d5dae0;
+  --line-hi:    #bcc4cc;
+
+  --text:       #14181d;
+  --muted:      #64707c;
+  --faint:      #98a3af;
+
+  --accent:     #2f6fe0;
+  --accent-dim: #93b4ee;
+  --accent-glow: rgba(47, 111, 224, .28);
+  --accent-soft: rgba(47, 111, 224, .09);
+  --on-accent:  #ffffff;
+
+  --voice:      #0d7a5f;
+  --voice-dim:  #7fbfae;
+  --voice-soft: rgba(13, 122, 95, .09);
+
+  --onair:      #cf3a2b;
+  --onair-glow: rgba(207, 58, 43, .30);
+
+  --shadow:       0 10px 26px -22px rgba(20, 30, 45, .55);
+  --panel-inset:  inset 0 1px 0 #ffffff;
+  --sunken-inset: inset 0 1px 2px rgba(20, 30, 45, .10);
+  --btn-bevel:    inset 0 1px 0 #ffffff;
+  --stripe:       rgba(20, 30, 45, .045);
+
+  --knob-a:      #f2f4f7;
+  --knob-b:      #ccd3da;
+  --grip-a:      #e3e8ed;
+  --grip-b:      #c8d0d8;
+  --cap-a:       #ffffff;
+  --cap-b:       #dbe1e7;
+  --knob-shadow: rgba(20, 30, 45, .30);
+  /* flat toolbar control: hairline border, a top highlight and a tight
+     shadow to sit it on the panel — no recessed ring, which would paint a
+     grey halo of --bg onto this layout's near-white panels. */
+  --knob-bezel:  0 1px 2px var(--knob-shadow), inset 0 1px 0 rgba(255, 255, 255, .9);
+
+  --viz-top:  rgba(47, 111, 224, .95);
+  --viz-bot:  rgba(47, 111, 224, .18);
+  --viz-peak: rgba(20, 60, 140, .55);
+
+  --font-ui:      system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-ui);
+  --font-num:     ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+  --ls-brand:     .16em;
+  --tt-brand:     uppercase;
+  --ls-eyebrow:   .14em;
+  --tt-eyebrow:   uppercase;
+  --display-glow: none;
+
+  --radius:      4px;
+  --radius-sm:   3px;
+  --radius-pill: 3px;   /* foobar has no pills — everything is a rectangle */
+  --radius-art:  3px;
+  --radius-ava:  4px;
+  --border-w:    1px;
+  --scale-grid:  repeating-linear-gradient(90deg, transparent 0 19px, var(--line) 19px 20px);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SOUNDCLOUD — white, airy, one loud orange. Generous whitespace, soft 4px
+   corners, waveform-striped dial.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root[data-theme="soundcloud"],
+:root[data-theme="orbit-soundcloud"] {
+  color-scheme: light;
+
+  --bg:         #f2f2f2;
+  --panel:      #ffffff;
+  --panel-hi:   #ffffff;
+  --sunken:     #f0f0f0;
+  --glow1:      #ffffff;
+  --glow2:      #ebebeb;
+
+  --line:       #e5e5e5;
+  --line-hi:    #cfcfcf;
+
+  --text:       #333333;
+  --muted:      #828282;
+  --faint:      #b3b3b3;
+
+  --accent:     #ff5500;
+  --accent-dim: #ffab80;
+  --accent-glow: rgba(255, 85, 0, .30);
+  --accent-soft: rgba(255, 85, 0, .08);
+  --on-accent:  #ffffff;
+
+  --voice:      #4f46e5;
+  --voice-dim:  #b3aef3;
+  --voice-soft: rgba(79, 70, 229, .07);
+
+  --onair:      #f5333f;
+  --onair-glow: rgba(245, 51, 63, .32);
+
+  --shadow:       0 8px 22px -16px rgba(0, 0, 0, .45);
+  --panel-inset:  0 0 0 0 transparent;
+  --sunken-inset: 0 0 0 0 transparent;
+  --btn-bevel:    0 0 0 0 transparent;
+  --stripe:       rgba(0, 0, 0, .022);
+
+  --knob-a:      #ffffff;
+  --knob-b:      #dcdcdc;
+  --grip-a:      #f4f4f4;
+  --grip-b:      #d8d8d8;
+  --cap-a:       #ffffff;
+  --cap-b:       #ececec;
+  --knob-shadow: rgba(0, 0, 0, .28);
+  /* card-like: soft elevation off the white surface, no rim. */
+  --knob-bezel:  0 3px 10px -4px var(--knob-shadow), 0 0 0 1px var(--line);
+
+  --viz-top:  rgba(255, 85, 0, .95);
+  --viz-bot:  rgba(255, 85, 0, .28);
+  --viz-peak: rgba(51, 51, 51, .32);
+
+  --font-ui:      "Inter", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-display: var(--font-ui);
+  --font-num:     var(--font-ui);
+  --ls-brand:     .1em;
+  --tt-brand:     uppercase;
+  --ls-eyebrow:   .1em;
+  --tt-eyebrow:   uppercase;
+  --display-glow: none;
+
+  --radius:      6px;
+  --radius-sm:   4px;
+  --radius-pill: 99px;
+  --radius-art:  4px;
+  --radius-ava:  50%;
+  --border-w:    1px;
+  --scale-grid:  repeating-linear-gradient(90deg, transparent 0 5px, var(--line) 5px 7px);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   WINAMP — graphite chrome, bevelled edges, green LCD readout, and the classic
+   green→red analyser with grey peak caps. Modernised: softer bevels, real
+   letter-spacing, no 1px hard-edge everything.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root[data-theme="winamp"],
+:root[data-theme="orbit-winamp"] {
+  color-scheme: dark;
+
+  --bg:         #0a0b0c;
+  --panel:      #23272b;
+  --panel-hi:   #363b41;
+  --sunken:     #050706;
+  --glow1:      #1c2126;
+  --glow2:      #0f1316;
+
+  --line:       #14171a;
+  --line-hi:    #4a5157;
+
+  --text:       #d9e0e4;
+  --muted:      #8c979e;
+  --faint:      #5d666c;
+
+  --accent:     #35e07a;
+  --accent-dim: #1c7d47;
+  --accent-glow: rgba(53, 224, 122, .45);
+  --accent-soft: rgba(53, 224, 122, .10);
+  --on-accent:  #06170e;
+
+  --voice:      #ffc247;
+  --voice-dim:  #8a6721;
+  --voice-soft: rgba(255, 194, 71, .10);
+
+  --onair:      #ff4d4d;
+  --onair-glow: rgba(255, 77, 77, .5);
+
+  --shadow:       0 16px 34px -22px #000;
+  --panel-inset:  inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 -1px 0 rgba(0, 0, 0, .55);
+  --sunken-inset: inset 0 1px 3px rgba(0, 0, 0, .9);
+  --btn-bevel:    inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -1px 0 rgba(0, 0, 0, .5);
+  --stripe:       rgba(255, 255, 255, .035);
+
+  --titlebar-a:   #545c64;
+  --titlebar-b:   #2b3138;
+  --titlebar-ink: #e6edf1;
+
+  --knob-a:      #3b4147;
+  --knob-b:      #191d21;
+  --grip-a:      #2c3237;
+  --grip-b:      #14181b;
+  --cap-a:       #454c53;
+  --cap-b:       #1b1f23;
+  --knob-shadow: #000;
+  /* milled into the faceplate: dark well, then a lit top edge on the rim. */
+  --knob-bezel:  0 4px 10px -6px var(--knob-shadow),
+                 0 0 0 3px #0d0f11, 0 0 0 4px var(--line-hi);
+
+  /* bottom green → top hot, grey caps: the 1997 analyser, verbatim */
+  --viz-top:  rgba(255, 86, 52, .95);
+  --viz-bot:  rgba(53, 224, 122, .85);
+  --viz-peak: rgba(200, 212, 218, .85);
+
+  --font-ui:      ui-monospace, "Cascadia Mono", "SF Mono", "DejaVu Sans Mono", Menlo, monospace;
+  --font-display: var(--font-ui);
+  --font-num:     var(--font-ui);
+  --ls-brand:     .3em;
+  --tt-brand:     uppercase;
+  --ls-eyebrow:   .22em;
+  --tt-eyebrow:   uppercase;
+  --display-glow: 0 0 14px var(--accent-glow);
+
+  --radius:      6px;
+  --radius-sm:   3px;
+  --radius-pill: 3px;
+  --radius-art:  3px;
+  --radius-ava:  3px;
+  --border-w:    1px;
+  --scale-grid:  repeating-linear-gradient(90deg, transparent 0 9px, rgba(53, 224, 122, .10) 9px 10px);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ORBIT LIGHT — the studio redesign: IBM Plex, cool greys, one blue accent and
+   a green voice. Flat panels, hairline borders, mono timestamps everywhere.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root[data-theme="orbit-light"] {
+  color-scheme: light;
+
+  --bg:         #eceef0;
+  --panel:      #f8f9fa;
+  --panel-hi:   #ffffff;
+  --sunken:     #e3e6e9;
+  --glow1:      #f2f4f5;
+  --glow2:      #e8eaec;
+
+  --line:       #dde1e5;
+  --line-hi:    #c9cfd5;
+
+  --text:       #14171a;
+  --muted:      #4c545c;
+  --faint:      #8b949c;
+
+  --accent:     #3f6fd8;
+  --accent-dim: #a9bfe9;
+  --accent-glow: rgba(63, 111, 216, .25);
+  --accent-soft: #e6ecfa;
+  --on-accent:  #ffffff;
+
+  --voice:      #1c7a56;
+  --voice-dim:  #9cc9b8;
+  --voice-soft: #e6f2ec;
+
+  --onair:      #d0452e;
+  --onair-glow: rgba(208, 69, 46, .35);
+
+  --shadow:       0 1px 2px rgba(20, 23, 26, .05), 0 8px 24px rgba(20, 23, 26, .05);
+  --panel-inset:  0 0 0 0 transparent;
+  --sunken-inset: 0 0 0 0 transparent;
+  --btn-bevel:    0 0 0 0 transparent;
+  --stripe:       rgba(20, 23, 26, .03);
+
+  --knob-a:      #ffffff;
+  --knob-b:      #d7dce0;
+  --grip-a:      #eef0f2;
+  --grip-b:      #d3d8dc;
+  --cap-a:       #ffffff;
+  --cap-b:       #e2e6e9;
+  --knob-shadow: rgba(20, 23, 26, .30);
+  --knob-bezel:  0 3px 10px -4px var(--knob-shadow), 0 0 0 1px var(--line);
+
+  /* the mock's SIGNAL bars are the voice green, not the accent blue */
+  --viz-top:  rgba(28, 122, 86, .9);
+  --viz-bot:  rgba(28, 122, 86, .2);
+  --viz-peak: rgba(139, 148, 156, .8);
+
+  --font-ui:      "IBM Plex Sans", system-ui, "Segoe UI", sans-serif;
+  --font-display: var(--font-ui);
+  --font-num:     "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+  --ls-brand:     .16em;
+  --tt-brand:     uppercase;
+  --ls-eyebrow:   .18em;
+  --tt-eyebrow:   uppercase;
+  --display-glow: none;
+
+  --radius:      10px;
+  --radius-sm:   6px;
+  --radius-pill: 999px;
+  --radius-art:  6px;
+  --radius-ava:  8px;
+  --border-w:    1px;
+  --scale-grid:  repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 14px);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ORBIT DARK — the same studio after hours. Near-black surfaces, the blue and
+   green lifted just enough to read on them.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root[data-theme="orbit-dark"] {
+  color-scheme: dark;
+
+  --bg:         #0f1113;
+  --panel:      #171a1d;
+  --panel-hi:   #1c2024;
+  --sunken:     #101316;
+  --glow1:      #14171a;
+  --glow2:      #111417;
+
+  --line:       #2a2f34;
+  --line-hi:    #3a4147;
+
+  --text:       #e9ecef;
+  --muted:      #a3acb4;
+  --faint:      #6d767e;
+
+  --accent:     #7ea2ef;
+  --accent-dim: #3d5285;
+  --accent-glow: rgba(126, 162, 239, .35);
+  --accent-soft: #1e2536;
+  --on-accent:  #0f1526;
+
+  --voice:      #4bd39a;
+  --voice-dim:  #23604a;
+  --voice-soft: #15241f;
+
+  --onair:      #e0523a;
+  --onair-glow: rgba(224, 82, 58, .45);
+
+  --shadow:       0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .35);
+  --panel-inset:  0 0 0 0 transparent;
+  --sunken-inset: 0 0 0 0 transparent;
+  --btn-bevel:    0 0 0 0 transparent;
+  --stripe:       rgba(255, 255, 255, .03);
+
+  --knob-a:      #262b30;
+  --knob-b:      #14171a;
+  --grip-a:      #1e2226;
+  --grip-b:      #14171a;
+  --cap-a:       #2c3237;
+  --cap-b:       #171b1f;
+  --knob-shadow: #000;
+  --knob-bezel:  0 3px 10px -4px var(--knob-shadow), 0 0 0 1px var(--line);
+
+  --viz-top:  rgba(75, 211, 154, .9);
+  --viz-bot:  rgba(75, 211, 154, .2);
+  --viz-peak: rgba(163, 172, 180, .7);
+
+  --font-ui:      "IBM Plex Sans", system-ui, "Segoe UI", sans-serif;
+  --font-display: var(--font-ui);
+  --font-num:     "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+  --ls-brand:     .16em;
+  --tt-brand:     uppercase;
+  --ls-eyebrow:   .18em;
+  --tt-eyebrow:   uppercase;
+  --display-glow: none;
+
+  --radius:      10px;
+  --radius-sm:   6px;
+  --radius-pill: 999px;
+  --radius-art:  6px;
+  --radius-ava:  8px;
+  --border-w:    1px;
+  --scale-grid:  repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 14px);
+}
+
+/* Pulse Deck: a near-black ground under glassy surfaces, with the accent taken from
+   the browsed station's own hue. StationView.render() writes --station-hue onto the
+   root, and every hue-keyed token below derives from it, so the whole console
+   (spectrum included) recolours as you browse. Comma-form hsl()/hsla() on purpose:
+   the spectrum canvas parses these strings, and the legacy syntax is the safe one. */
+:root[data-theme="pulse-deck"] {
+  color-scheme: dark;
+
+  --bg:         #0b0d12;
+  --panel:      #14171f;
+  --panel-hi:   #1b1f29;
+  --sunken:     #0f1218;
+  --glow1:      hsla(var(--station-hue, 12), 85%, 60%, .16);
+  --glow2:      #0b0d12;
+
+  --line:       rgba(255, 255, 255, .10);
+  --line-hi:    rgba(255, 255, 255, .18);
+
+  --text:       #f4f5f8;
+  --muted:      #b4b9c6;
+  --faint:      #8a90a0;
+
+  --accent:      hsl(var(--station-hue, 12), 90%, 70%);
+  --accent-dim:  hsla(var(--station-hue, 12), 90%, 70%, .45);
+  --accent-glow: hsla(var(--station-hue, 12), 90%, 66%, .40);
+  --accent-soft: hsla(var(--station-hue, 12), 90%, 66%, .14);
+  --on-accent:   #0b0d12;
+
+  --voice:      #7ee0a1;
+  --voice-dim:  #2f6b47;
+  --voice-soft: rgba(126, 224, 161, .10);
+
+  --onair:      #ff5a4a;
+  --onair-glow: rgba(255, 90, 74, .45);
+
+  --shadow:       0 18px 50px -20px rgba(0, 0, 0, .7);
+  --panel-inset:  inset 0 1px 0 rgba(255, 255, 255, .05);
+  --sunken-inset: 0 0 0 0 transparent;
+  --btn-bevel:    0 0 0 0 transparent;
+  --stripe:       rgba(255, 255, 255, .03);
+
+  --knob-a:      #262a35;
+  --knob-b:      #12151c;
+  --grip-a:      #1d212b;
+  --grip-b:      #12151c;
+  --cap-a:       #2b303c;
+  --cap-b:       #161a22;
+  --knob-shadow: #000;
+  --knob-bezel:  0 3px 10px -4px var(--knob-shadow), 0 0 0 1px var(--line);
+
+  --viz-top:  hsla(var(--station-hue, 12), 90%, 70%, .95);
+  --viz-bot:  hsla(var(--station-hue, 12), 90%, 70%, .15);
+  --viz-peak: rgba(244, 245, 248, .7);
+
+  --font-ui:      "Inter", system-ui, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", var(--font-ui);
+  --font-num:     "Space Grotesk", ui-monospace, monospace;
+  --ls-brand:     .02em;
+  --tt-brand:     none;
+  --ls-eyebrow:   .16em;
+  --tt-eyebrow:   uppercase;
+  --display-glow: none;
+
+  --radius:      22px;
+  --radius-sm:   12px;
+  --radius-pill: 999px;
+  --radius-art:  18px;
+  --radius-ava:  14px;
+  --border-w:    1px;
+  --scale-grid:  repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 14px);
+}
+
+/* Layout, density and chrome for each theme live in aux-radio.layouts.css.
+   This file stops at tokens. */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PICKER SWATCHES — three stops per theme: surface, accent, voice.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.theme-swatch[data-theme-id="console-dark"]  { --sw1: #121217; --sw2: #ffb347; --sw3: #47e3c4; }
+.theme-swatch[data-theme-id="console-light"] { --sw1: #f9f6ef; --sw2: #b5620a; --sw3: #0c8b76; }
+.theme-swatch[data-theme-id="foobar"]        { --sw1: #e6e9ec; --sw2: #2f6fe0; --sw3: #0d7a5f; }
+.theme-swatch[data-theme-id="soundcloud"]    { --sw1: #ffffff; --sw2: #ff5500; --sw3: #4f46e5; }
+.theme-swatch[data-theme-id="winamp"]        { --sw1: #23272b; --sw2: #35e07a; --sw3: #ffc247; }
+.theme-swatch[data-theme-id="orbit-light"]   { --sw1: #f8f9fa; --sw2: #3f6fd8; --sw3: #1c7a56; }
+.theme-swatch[data-theme-id="orbit-dark"]    { --sw1: #171a1d; --sw2: #7ea2ef; --sw3: #4bd39a; }
+/* orbit-<palette> variants: the aux-radio.layouts.css orbit layout keys off the
+   `orbit-` id prefix, so these ids reuse an existing palette (via the alias
+   selector on its token block above) under the redesign's layout. Same colors,
+   same swatches. */
+.theme-swatch[data-theme-id="orbit-console-dark"]  { --sw1: #121217; --sw2: #ffb347; --sw3: #47e3c4; }
+.theme-swatch[data-theme-id="orbit-console-light"] { --sw1: #f9f6ef; --sw2: #b5620a; --sw3: #0c8b76; }
+.theme-swatch[data-theme-id="orbit-soundcloud"]    { --sw1: #ffffff; --sw2: #ff5500; --sw3: #4f46e5; }
+.theme-swatch[data-theme-id="orbit-winamp"]        { --sw1: #23272b; --sw2: #35e07a; --sw3: #ffc247; }
+.theme-swatch[data-theme-id="pulse-deck"]          { --sw1: #0b0d12; --sw2: #ff7a59; --sw3: #7ee0a1; }

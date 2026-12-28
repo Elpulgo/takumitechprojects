@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Midnight Oscillator">
+  <rect width="64" height="64" fill="#1b1f3b"/>
+  <path d="M-4 40C6 40 6 22 16 22s10 18 20 18 10-18 20-18 10 18 20 18" fill="none" stroke="#4fd6e0" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="46" cy="16" r="6" fill="#f2c14e"/>
+</svg>

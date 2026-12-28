@@ -1,16 +1,264 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Recipe · Takumitech</title>
-  <link rel="stylesheet" href="../style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>recept: recipes, meal plan and grocery list</title>
+<meta name="description" content="A small self-hosted app for your household's recipes, weekly meal plan and grocery list. Fork it and deploy to Netlify, Vercel or your own Docker machine.">
+<meta property="og:title" content="recept">
+<meta property="og:description" content="Your household's recipes, weekly meal plan and grocery list, in an app you host yourself.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#24573a">
+<link rel="icon" href="img/icon.svg">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fffdf9,#151713);--soft:light-dark(#e7f1e6,#1d2a20);
+  --ink:light-dark(#23201b,#ece9e0);--muted:light-dark(#655f53,#aba798);
+  --line:light-dark(#d9d8c9,#343a2f);--link:light-dark(#2a6540,#8ed3a0);
+  --green:#24573a;--deep:#1b432c;--cream:#fbf7ec;
+  --serif:ui-serif,"New York",Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--link);text-underline-offset:3px}
+h1,h2,h3{font-family:var(--serif);line-height:1.1;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h2{font-size:clamp(1.9rem,4vw,2.6rem)}
+h3{font-size:1.45rem}
+p{margin:0}
+code{font:.88em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #e9a13b;outline-offset:3px;border-radius:6px}
+.band{padding:clamp(56px,8vw,104px) max(5vw,20px)}
+.in{max-width:1160px;margin:auto}
+.lead{color:var(--muted);max-width:60ch;margin-top:16px}
+
+.hero{background:var(--green);color:var(--cream);padding:0 max(5vw,20px);overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:20px}
+.top a{color:inherit;text-decoration:none}
+.brand{display:flex;align-items:center;gap:10px;font:700 1.35rem var(--serif)}
+.brand img{width:34px;border-radius:9px}
+.top nav{display:flex;gap:clamp(16px,3vw,32px)}
+.top nav a{padding-block:10px}
+.top nav a:hover{text-decoration:underline}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,72px);align-items:center}
+.pitch{padding-block:clamp(32px,5vw,72px)}
+h1{font-size:clamp(2.3rem,5vw,3.5rem);line-height:1.05}
+.pitch p{font-size:1.15rem;margin-top:22px;max-width:44ch;color:#e2ebdc}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 24px;border-radius:99px;font-weight:600;text-decoration:none;background:var(--cream);color:var(--deep)}
+.btn:hover{background:#fff}
+.btn.alt{background:none;color:var(--cream);box-shadow:inset 0 0 0 1.5px #9dbda6}
+.btn.alt:hover{background:var(--deep)}
+.phone{border:8px solid #11150f;border-radius:38px;overflow:hidden;background:#11150f;box-shadow:0 0 0 1.5px light-dark(#11150f,#59624f),0 18px 40px rgb(10 25 15/.28)}
+.phone img{border-radius:30px;width:100%}
+.duo{position:relative;align-self:end;height:clamp(440px,48vw,620px)}
+.duo .phone{position:absolute;width:min(54%,310px)}
+.duo .phone:first-child{right:0;top:92px}
+.duo .phone:last-child{left:4%;top:28px}
+
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px}
+.theme{border:0;margin:0;padding:4px;display:flex;background:var(--soft);border-radius:99px}
+.theme legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.theme label{position:relative;cursor:pointer}
+.theme input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.theme span{display:flex;align-items:center;min-height:44px;padding:0 22px;border-radius:99px;font-weight:600}
+.theme input:checked+span{background:var(--green);color:var(--cream)}
+.theme input:focus-visible+span{outline:3px solid #e9a13b;outline-offset:2px}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,5vw,64px);margin-top:48px}
+.shots figure{margin:0}
+.shots .phone{max-width:320px;margin-inline:auto}
+figcaption{margin:26px auto 0;max-width:320px}
+figcaption p{color:var(--muted);margin-top:8px}
+
+.hosting{background:var(--soft)}
+.host{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:16px clamp(24px,5vw,72px);padding-block:36px;border-top:1px solid var(--line)}
+.host:first-of-type{margin-top:44px}
+.host:last-of-type{padding-bottom:0}
+.host>div>p{color:var(--muted);margin-top:10px}
+.host .store{color:var(--ink);font-weight:600}
+ol{margin:0;padding-left:1.3em}
+li+li{margin-top:10px}
+li::marker{color:var(--link);font-weight:700}
+pre{overflow-x:auto;margin:14px 0 0;padding:18px 20px;border-radius:14px;background:var(--deep);color:#eaf3e6}
+pre code{overflow-wrap:normal}
+
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(32px,6vw,88px);margin:44px 0 0}
+dt{font:700 1.25rem/1.2 var(--serif)}
+dd{margin:8px 0 0;color:var(--muted)}
+
+.end{background:var(--green);color:var(--cream)}
+.end .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px}
+.end p{margin-top:12px;color:#e2ebdc}
+.end p a{color:inherit}
+.end .cta{margin:0}
+
+@media(max-width:760px){
+  .split,.host,.facts{grid-template-columns:minmax(0,1fr)}
+  .pitch{padding-bottom:0}
+  .duo{height:400px;max-width:440px;width:100%;margin-inline:auto}
+  .shots{grid-template-columns:minmax(0,1fr);gap:56px}
+}
+@media(max-width:480px){.top nav a:first-child{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-  <main class="wrap">
-    <a class="back" href="../">← All projects</a>
-    <h1>Recipe</h1>
-    <p class="lede">Placeholder page for Recipe.</p>
-  </main>
+
+<header class="hero">
+  <div class="in">
+    <div class="top">
+      <a class="brand" href="#"><img src="img/icon.svg" alt="" width="34" height="34">recept</a>
+      <nav aria-label="Main">
+        <a href="#look">The app</a>
+        <a href="#host">Hosting</a>
+        <a href="https://github.com/Elpulgo/recept">GitHub</a>
+      </nav>
+    </div>
+    <div class="split">
+      <div class="pitch">
+        <h1>Plan the week’s dinners. Tick off the groceries.</h1>
+        <p>recept keeps your household’s recipes, meal plan and grocery list in one small app. You host it yourself, and everyone at home shares it with one password.</p>
+        <div class="cta">
+          <a class="btn" href="https://github.com/Elpulgo/recept/fork">Fork on GitHub</a>
+          <a class="btn alt" href="#host">Choose a host</a>
+        </div>
+      </div>
+      <div class="duo">
+        <div class="phone"><img src="img/week-dark.webp" width="780" height="1600" alt="This week’s dinners in the dark theme"></div>
+        <div class="phone"><img src="img/grocery-light.webp" width="780" height="1600" alt="Grocery list grouped by category, with 7 of 10 items left"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="look">
+  <div class="in">
+    <div class="head">
+      <div>
+        <h2>Three tabs, and that’s the app</h2>
+        <p class="lead">It runs in the browser and installs to your home screen like any other app. The recipes shown here are samples.</p>
+      </div>
+      <fieldset class="theme">
+        <legend>Screenshot theme</legend>
+        <label><input type="radio" name="theme" value="light" checked><span>Light</span></label>
+        <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+      </fieldset>
+    </div>
+    <div class="shots">
+      <figure>
+        <div class="phone"><img data-shot="recipes" src="img/recipes-light.webp" width="780" height="1600" loading="lazy" alt="All recipes, each with a description, tags and an add to week button"></div>
+        <figcaption><h3>All recipes</h3><p>Save a name, a link, a note and some tags. Search covers names, descriptions and tags.</p></figcaption>
+      </figure>
+      <figure>
+        <div class="phone"><img data-shot="week" src="img/week-light.webp" width="780" height="1600" loading="lazy" alt="Three recipes chosen for this week"></div>
+        <figcaption><h3>This week</h3><p>Pick the dinners you plan to cook. Clear the week when it’s over and start again.</p></figcaption>
+      </figure>
+      <figure>
+        <div class="phone"><img data-shot="grocery" src="img/grocery-light.webp" width="780" height="1600" loading="lazy" alt="Grocery list with checked items crossed out under each category"></div>
+        <figcaption><h3>Grocery list</h3><p>Add items under each category and tick them off in the store. The header counts what’s left.</p></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="band hosting" id="host">
+  <div class="in">
+    <h2>Where to host it</h2>
+    <p class="lead">Fork the repo, then pick one of these. There’s no code to edit: everything is set with environment variables. If you’re unsure, start with Netlify, which needs the least setup.</p>
+
+    <article class="host">
+      <div>
+        <h3>Netlify</h3>
+        <p class="store">Stores data in Netlify Blobs</p>
+        <p>The quickest route. Storage is built in, so there are no database credentials to copy.</p>
+      </div>
+      <ol>
+        <li>Create a Netlify site from your fork.</li>
+        <li>Set <code>STORAGE_BACKEND</code> to <code>netlify-blobs</code>.</li>
+        <li>Set <code>APP_PASSWORD_HASH</code> to your <a href="#password">password hash</a>, then deploy.</li>
+      </ol>
+    </article>
+
+    <article class="host">
+      <div>
+        <h3>Vercel</h3>
+        <p class="store">Stores data in Upstash Redis</p>
+        <p>A good fit if you already use Vercel. The database comes from its marketplace.</p>
+      </div>
+      <ol>
+        <li>Import your fork as a Vercel project and add Upstash Redis from the marketplace.</li>
+        <li>Set <code>STORAGE_BACKEND</code> to <code>upstash</code>, and check that <code>UPSTASH_REDIS_REST_URL</code> and <code>UPSTASH_REDIS_REST_TOKEN</code> are there.</li>
+        <li>Set <code>APP_PASSWORD_HASH</code> to your <a href="#password">password hash</a>, then deploy.</li>
+      </ol>
+    </article>
+
+    <article class="host">
+      <div>
+        <h3>Your own machine</h3>
+        <p class="store">Stores data as files in a Docker volume</p>
+        <p>For a home server, NAS, Raspberry Pi or VPS. Put it behind an HTTPS proxy before opening it to the internet.</p>
+      </div>
+      <div>
+        <ol>
+          <li>Clone your fork and copy the example Compose file.
+<pre tabindex="0"><code>cp docker-compose.example.yml docker-compose.yml</code></pre></li>
+          <li>Paste your <a href="#password">password hash</a> into <code>docker-compose.yml</code>.</li>
+          <li>Start it, then open <code>http://localhost:8888</code>.
+<pre tabindex="0"><code>docker compose up -d</code></pre></li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="host" id="password">
+      <div>
+        <h3>Make the password hash</h3>
+        <p>Every host needs one. The app stores the hash, never the password itself.</p>
+      </div>
+      <div>
+        <p style="margin:0">With Node installed, run this in your clone and copy the line it prints:</p>
+<pre tabindex="0"><code>node scripts/hash-password.js "your-password"</code></pre>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>Good to know before you start</h2>
+    <dl class="facts">
+      <div><dt>One password for everyone</dt><dd>There are no separate accounts. Changing the password logs out every device. It’s a light lock for a recipe app, so don’t keep anything sensitive in it.</dd></div>
+      <div><dt>Your recipes stay portable</dt><dd>Export the whole collection as a JSON file, and import it again as a backup or on another host.</dd></div>
+      <div><dt>English or Swedish</dt><dd>Set <code>APP_LANG</code> to <code>en</code> or <code>sv</code>. More translations are welcome as pull requests.</dd></div>
+      <div><dt>Categories that match your store</dt><dd>List your own in <code>APP_CATEGORIES</code>, in the order you walk the aisles.</dd></div>
+      <div><dt>You need a connection</dt><dd>The app itself opens offline, but loading and saving recipes and groceries takes a network connection.</dd></div>
+      <div><dt>Open source</dt><dd>Apache 2.0 licensed, so you’re free to fork it, change it and make it yours.</dd></div>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer class="band end">
+  <div class="in">
+    <div>
+      <h2>Make it your household’s</h2>
+      <p>All settings and details are in the <a href="https://github.com/Elpulgo/recept#readme">README</a>.</p>
+      <p>Developed by <a href="https://takumitech.se">Takumi Tech</a></p>
+    </div>
+    <div class="cta"><a class="btn" href="https://github.com/Elpulgo/recept/fork">Fork on GitHub</a></div>
+  </div>
+</footer>
+
+<script>
+for (const input of document.querySelectorAll('.theme input')) {
+  input.addEventListener('change', () => {
+    for (const img of document.querySelectorAll('[data-shot]')) {
+      img.src = `img/${img.dataset.shot}-${input.value}.webp`;
+    }
+  });
+}
+</script>
 </body>
 </html>

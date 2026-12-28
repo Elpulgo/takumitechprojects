@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Dawn Chorus">
+  <rect width="64" height="64" fill="#e0655a"/>
+  <circle cx="32" cy="44" r="20" fill="#f5c451"/>
+  <g fill="#f5c451">
+    <rect x="2" y="30" width="14" height="5"/>
+    <rect x="48" y="30" width="14" height="5"/>
+    <rect x="6" y="16" width="12" height="5" transform="rotate(28 12 18)"/>
+    <rect x="46" y="16" width="12" height="5" transform="rotate(-28 52 18)"/>
+  </g>
+  <path d="M22 26c4-8 12-12 20-10-4 3-5 7-4 11-5-3-11-3-16-1z" fill="#3a1f2b"/>
+</svg>

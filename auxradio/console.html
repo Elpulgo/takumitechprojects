@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- viewport-fit=cover so the installed iOS console draws under the notch and home indicator;
+     the fixed tab bar pays that back with env(safe-area-inset-bottom) (see aux-radio.css). -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AUX RADIO — console (themed)</title>
+<!--
+  theme-color is rewritten per theme by ThemeController.apply() (assets/aux-radio.js) from the
+  resolved --bg, so an installed console's status bar matches the palette instead of one
+  hardcoded accent. The value here only applies before the first apply() runs; it matches
+  manifest.webmanifest's background_color so the launch splash doesn't flash.
+-->
+<meta name="theme-color" content="#08080a">
+
+<!--
+  iOS reads neither the manifest's icons nor most of its display fields, so the Add-to-Home-Screen
+  path needs these separately. apple-touch-icon must be a PNG — that, and nothing else, is why
+  binary icons live in this repo (see tools/render-icons.mjs). The status bar is
+  `black-translucent` so the console's own topbar runs under it instead of below a white band.
+-->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AUX Radio">
+<meta name="mobile-web-app-capable" content="yes">
+<!-- IBM Plex for the orbit themes, Space Grotesk + Inter for Pulse Deck; every other theme keeps system fonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;450;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/aux-radio.css">
+<link rel="stylesheet" href="assets/aux-radio.themes.css">
+<link rel="stylesheet" href="assets/aux-radio.layouts.css">
+<script src="console-demo.js"></script>
+<script type="module" src="assets/aux-radio.js"></script>
+</head>
+<body>
+  <!--
+    Setup wizard (task 11) — neither element is part of `.console`'s grid, and neither should ever
+    become one: the wizard is a fixed overlay over the whole shell (row count varies with which
+    providers/probes need attention, which would leave ragged grid-template-areas), and the strip is
+    a dismissible banner above the shell, not a sixth panel. See aux-radio.js's SetupPanel.
+
+    The wizard has two modes — a non-dismissible boot-time gate, and an on-demand overlay opened from
+    the strip's "Finish setup" button once the console has already booted (e.g. to reach Sonos's
+    Connect button, which never blocks boot but otherwise has no home in the UI at all). #setupWizardClose
+    only ever does anything in the on-demand mode — see SetupPanel.closeIfDismissible().
+  -->
+  <div class="setup-wizard" id="setupWizard" hidden>
+    <div class="setup-wizard-panel">
+      <button class="setup-wizard-close" id="setupWizardClose" type="button" hidden aria-label="Close">×</button>
+      <h1 class="setup-wizard-title">Finish setting up AUX Radio</h1>
+      <p class="setup-wizard-reasons" id="setupWizardReasons"></p>
+      <div class="setup-rows" id="setupWizardRows"></div>
+    </div>
+  </div>
+
+  <div class="setup-warning-strip" id="setupWarningStrip" hidden>
+    <span class="setup-strip-messages" id="setupStripMessages"></span>
+    <button class="setup-strip-open-wizard" id="setupStripOpenWizard" type="button">Finish setup</button>
+    <button class="setup-strip-recheck" id="setupStripRecheck" type="button">Recheck</button>
+  </div>
+
+  <!--
+    One document, four layouts. Each panel carries data-panel so a theme can
+    place it anywhere on the page grid; .window-title, .list-header and the
+    status bar are chrome that individual layouts opt into.
+  -->
+  <div class="console">
+
+    <!-- ═══ TOP BAR ═══ -->
+    <header class="panel topbar" data-panel="topbar">
+      <span class="window-title">AUX Radio</span>
+      <div class="brand">
+        <span class="mark"></span>
+        <span class="name">AUX&nbsp;Radio</span>
+      </div>
+      <div class="freqblock">
+        <span class="freq" id="freq">92.5<span class="unit">FM</span></span>
+        <!--
+          The host is `.host`, not `.dj`: `.dj` is the booth *panel*'s class, and every rule
+          written for that panel — its padding, its column flex, orbit's hide-unless-on-BOOTH
+          rule — would otherwise land on this span too and take the name off the topbar.
+          The separators are the flex gap plus .host's own `·`, not text nodes, so an empty
+          tag (the no-stations-configured state) leaves no orphaned dot behind.
+        -->
+        <span class="stationName">
+          <span id="stationName">Station Zero</span>
+          <span class="tag" id="stationTag">· default</span>
+          <span class="host" id="topDj">with AUX</span>
+        </span>
+      </div>
+      <div class="spacer"></div>
+      <div class="onair dotter" id="onair"><span class="dot"></span>ON AIR</div>
+      <div class="topmeta">
+        <!--
+          Weather chip — hidden until GET /weather answers with an actual reading, so an install
+          with no coordinates configured shows a topbar with nothing missing from it rather than a
+          placeholder. The glyph is decorative; #weatherLabel carries the same reading as prose for
+          screen readers (see projectWeather in console-state.js).
+        -->
+        <span class="weather" id="weather" hidden>
+          <span class="weather-glyph" id="weatherGlyph" aria-hidden="true"></span>
+          <span class="weather-temp" id="weatherTemp"></span>
+          <span class="weather-place" id="weatherPlace"></span>
+          <span class="sr-only" id="weatherLabel"></span>
+        </span>
+        <div class="themepicker" id="themePicker">
+          <button class="themebtn" id="themeBtn" type="button"
+                  aria-haspopup="menu" aria-expanded="false" aria-controls="themeMenu"
+                  title="Switch theme (T)">
+            <span class="theme-swatch" id="themeBtnSwatch" aria-hidden="true"></span>
+            <span class="theme-current" id="themeBtnLabel">Console Dark</span>
+            <span class="chev" aria-hidden="true">▾</span>
+          </button>
+          <ul class="thememenu" id="themeMenu" role="menu" aria-label="Theme" hidden></ul>
+        </div>
+        <span class="clock" id="clock">--:--</span>
+      </div>
+    </header>
+
+    <!-- ═══ TUNER ═══ -->
+    <section class="panel tuner" data-panel="tuner">
+      <span class="window-title">Tuner</span>
+      <div class="tuner-dial">
+        <div class="dialhead">
+          <span class="eyebrow">Tuner</span>
+          <span class="eyebrow eyebrow-faint">turn knob · click a station</span>
+        </div>
+        <div class="scale" id="scale">
+          <div class="ticks" id="ticks"></div>
+          <div class="needle" id="needle"></div>
+        </div>
+      </div>
+      <div class="knobwrap">
+        <div class="knob" id="knob" title="Drag to tune · scroll to step"
+             role="slider" tabindex="0" aria-label="Tune" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1">
+          <div class="grip"></div>
+          <div class="pointer" id="knobPointer"></div>
+          <div class="cap"></div>
+        </div>
+        <span class="knoblabel">Tune</span>
+      </div>
+    </section>
+
+    <!-- ═══ STATIONS — every station's current item, browse-then-tune (task 8) ═══ -->
+    <section class="panel stations" data-panel="stations">
+      <span class="window-title">Stations</span>
+      <div class="stations-head">
+        <span class="eyebrow">On the dial</span>
+      </div>
+      <div class="station-rows" id="stationRows"></div>
+      <p class="stations-empty" id="stationsEmpty" hidden></p>
+    </section>
+
+    <!-- ═══ MAIN STACK — layouts may break this apart with display:contents ═══ -->
+    <div class="col" data-panel="main">
+
+      <section class="panel now" data-panel="now">
+        <span class="window-title">Now Playing</span>
+        <div class="now-top">
+          <img class="art" id="art" alt="album art">
+          <div class="now-meta">
+            <div class="kicker"><span class="live-dot"></span><span id="nowLabel">Now on air</span></div>
+            <div class="track" id="track">—</div>
+            <div class="artist" id="artist">—</div>
+            <div class="album" id="album"></div>
+            <div class="push"></div>
+            <div class="progress-wrap">
+              <div class="bar-track" id="barTrack"><div class="bar-fill"></div></div>
+              <div class="times"><span id="tPos">0:00</span><span id="tDur">0:00</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="viz-row">
+          <span class="eyebrow">Signal</span>
+          <canvas class="viz" id="viz"></canvas>
+        </div>
+      </section>
+
+      <section class="panel dj" data-panel="dj">
+        <span class="window-title">On Mic</span>
+        <div class="dj-head">
+          <div class="dj-ava" id="djAva">AX</div>
+          <div class="dj-id">
+            <div class="line1">
+              <span class="handle" id="djHandle">AUX</span>
+              <span class="on">on <span class="chan" id="djChan">Station Zero · 92.5</span></span>
+            </div>
+            <div class="vibe" id="djVibe">House host — dry, deadpan, knows your listening history too well.</div>
+          </div>
+          <div class="dj-status" id="djStatus">between tracks</div>
+        </div>
+        <div class="dj-log" id="djLog"></div>
+      </section>
+
+      <section class="panel transport" data-panel="transport">
+        <span class="window-title">Transport</span>
+        <div class="row">
+          <button class="tunebtn" id="tuneBtn" type="button"><span class="g"></span><span id="tuneLabel">Tune in</span></button>
+        </div>
+        <p class="tune-status" id="tuneStatus" role="status" aria-live="polite"></p>
+        <!--
+          The picker is a disclosure, collapsed by default at phone/tablet width and forced open
+          above it (aux-radio.layouts.css). Picking a room is a once-a-session act while the
+          transport is pinned to the bottom of the TUNE tab, so the collapsed head carries the
+          current selection and the chips stay one tap away. RoomsDrawer (aux-radio.js) owns the
+          flipping; the CSS decides whether it means anything at this width.
+
+          #targetsRefreshBtn is a sibling of the toggle, never a child: nesting a button inside a
+          button is invalid HTML, and it would also make every refresh collapse the drawer.
+        -->
+        <div class="rooms">
+          <div class="rooms-head">
+            <button class="rooms-toggle" id="roomsToggle" type="button"
+                    aria-expanded="false" aria-controls="roomsDrawer">
+              <span class="chev" aria-hidden="true">▾</span>
+              <span class="lbl">Rooms &amp; devices</span>
+              <span class="rooms-summary" id="roomsSummary"></span>
+            </button>
+            <button class="target-refresh" id="targetsRefreshBtn" type="button"
+                    title="Refresh rooms &amp; devices" aria-label="Refresh rooms and devices">⟳</button>
+          </div>
+          <div class="rooms-drawer" id="roomsDrawer">
+            <div class="inner">
+              <!-- Only shown where a layout turns the drawer into a bottom sheet (pulse, phone width). -->
+              <div class="rooms-sheet-head">
+                <span class="rooms-sheet-title">Rooms &amp; devices</span>
+                <button class="rooms-close" id="roomsClose" type="button" aria-label="Close rooms and devices">×</button>
+              </div>
+              <div class="target-picker" id="targetPicker" role="radiogroup" aria-label="Tune target">
+                <div class="target-group">
+                  <span class="target-group-label" id="sonosGroupLabel">Sonos</span>
+                  <div class="roomchips" id="sonosChips"></div>
+                  <p class="target-empty" id="sonosEmpty" hidden></p>
+                </div>
+                <div class="target-group">
+                  <span class="target-group-label" id="connectGroupLabel">Connect</span>
+                  <div class="roomchips" id="connectChips"></div>
+                  <p class="target-empty" id="connectEmpty" hidden></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ═══ QUEUE + HISTORY ═══ -->
+    <aside class="panel queue" data-panel="queue">
+      <span class="window-title">Playlist Editor</span>
+      <div class="queue-head">
+        <span class="eyebrow">Up next</span>
+        <span class="n" id="queueOn">on Station Zero</span>
+      </div>
+
+      <div class="list-header" aria-hidden="true">
+        <span class="c-ord">#</span>
+        <span class="c-title">Title / Artist</span>
+        <span class="c-dur">Time</span>
+      </div>
+
+      <div id="upNext"></div>
+
+      <div class="divider"></div>
+
+      <button class="history-toggle" id="histToggle" type="button" aria-expanded="false" aria-controls="history">
+        <span class="left"><span class="chev">▾</span> Recently played</span>
+        <span class="n">last 25</span>
+      </button>
+      <div class="history" id="history">
+        <div class="inner"><div class="scroll" id="histInner"></div></div>
+      </div>
+    </aside>
+
+    <!-- ═══ STATUS BAR — foobar layout only ═══ -->
+    <footer class="statusbar" data-panel="status">
+      <span class="cell" id="statusStation">Station Zero · 92.5 FM</span>
+      <span class="cell" id="statusQueue">5 queued</span>
+      <span class="cell" id="statusRooms">1 room</span>
+      <span class="spacer"></span>
+      <span class="cell" id="statusTheme">foobar2000</span>
+    </footer>
+
+  </div>
+
+  <!-- ═══ MOBILE TAB BAR — optional chrome, orbit layout only ═══
+       Lives outside .console (it's position:fixed, not a grid panel). MobileTabs
+       (aux-radio.js) wires the buttons and mirrors the choice onto
+       body[data-mobile-tab]; the orbit responsive rules do the showing/hiding.
+
+       TUNE is deliberately one tab, not the DIAL and QUEUE it replaced. Picking a
+       station, reading what that station is about to play, and committing to it are
+       one decision — and the queue panel has painted the *browsed* station's up-next
+       since the orbit branch, so splitting them only ever hid the consequence of the
+       pick from the pick. It keeps the dial glyph: the panel it leads with is the
+       station list, and the old two-lines queue glyph would read as a plain list.
+
+       Adding or renaming a tab means adding a matching body[data-mobile-tab="…"]
+       rule in aux-radio.layouts.css — a tab with no rule shows every panel at once.
+       orbit-theme-wiring.test.js pins that both ways. -->
+  <nav class="mobiletabs" id="mobileTabs" aria-label="Sections">
+    <button class="mtab" type="button" data-tab="now" aria-current="true">
+      <span class="mtab-ic mtab-ic-now"></span>Now
+    </button>
+    <button class="mtab" type="button" data-tab="tune" aria-current="false">
+      <span class="mtab-ic mtab-ic-dial"></span>Tune
+    </button>
+    <button class="mtab" type="button" data-tab="booth" aria-current="false">
+      <span class="mtab-ic mtab-ic-booth"></span>Booth
+    </button>
+  </nav>
+
+  <!-- ═══ TEMPLATES — cloned by assets/aux-radio.js, never string-concatenated ═══ -->
+  <template id="tpl-station-tick">
+    <div class="station-tick">
+      <div class="bar"></div>
+      <div class="lbl"></div>
+      <div class="hz"></div>
+    </div>
+  </template>
+
+  <template id="tpl-station-row">
+    <button class="station-row" type="button">
+      <div class="row-head">
+        <span class="row-freq"></span>
+        <span class="row-name"></span>
+        <span class="badge badge-browse">‹browse›</span>
+        <span class="badge badge-onair"><span class="dot"></span>ON AIR</span>
+      </div>
+      <div class="row-current">
+        <span class="ic" hidden>🎙</span>
+        <span class="t1"></span>
+        <span class="t2"></span>
+      </div>
+      <div class="row-bar"><div class="row-bar-fill"></div></div>
+    </button>
+  </template>
+
+  <template id="tpl-queue-item">
+    <div class="item">
+      <div class="ord"></div>
+      <div class="info">
+        <div class="t1"><span class="ic" hidden>🎙</span><span class="label"></span></div>
+        <div class="t2"></div>
+      </div>
+      <div class="dur"></div>
+    </div>
+  </template>
+
+  <template id="tpl-history-item">
+    <div class="item past">
+      <div class="when"></div>
+      <div class="info">
+        <div class="t1"><span class="ic" hidden>🎙</span><span class="label"></span></div>
+        <div class="t2"></div>
+      </div>
+      <div class="dur"></div>
+    </div>
+  </template>
+
+  <template id="tpl-dj-segment">
+    <div class="dj-seg">
+      <div class="tag"></div>
+      <div class="txt"></div>
+    </div>
+  </template>
+
+  <template id="tpl-room-chip">
+    <button class="chip" type="button" role="radio" aria-checked="false">
+      <span class="led"></span><span class="label"></span>
+    </button>
+  </template>
+
+  <template id="tpl-setup-row">
+    <div class="setup-row">
+      <span class="setup-row-label"></span>
+      <span class="setup-row-status"></span>
+      <button class="setup-row-connect" type="button" hidden>Connect</button>
+      <!-- Wraps onto its own line under the row above whenever this provider's consent flow can't
+           redirect back here on its own — see SetupPanel.buildRow() and projectCallbackHandoff(). -->
+      <p class="setup-row-handoff" hidden></p>
+    </div>
+  </template>
+
+  <template id="tpl-theme-option">
+    <li role="none">
+      <button class="theme-option" type="button" role="menuitemradio" aria-checked="false">
+        <span class="theme-swatch" aria-hidden="true"></span>
+        <span class="theme-name"></span>
+        <span class="theme-note"></span>
+      </button>
+    </li>
+  </template>
+</body>
+</html>

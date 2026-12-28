@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Neon Owl">
+  <rect width="64" height="64" fill="#123f43"/>
+  <path d="M32 8c14 0 22 10 22 24s-8 24-22 24S10 46 10 32 18 8 32 8z" fill="#2fe3b0"/>
+  <circle cx="23" cy="28" r="9" fill="#0d2b2e"/>
+  <circle cx="41" cy="28" r="9" fill="#0d2b2e"/>
+  <circle cx="23" cy="28" r="4" fill="#f6f2e4"/>
+  <circle cx="41" cy="28" r="4" fill="#f6f2e4"/>
+  <path d="M32 36l6 8h-12z" fill="#f2a03d"/>
+</svg>

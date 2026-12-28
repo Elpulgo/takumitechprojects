@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Paper Moon">
+  <rect width="64" height="64" fill="#5c3b62"/>
+  <path d="M40 6a26 26 0 1 0 0 52 44 44 0 0 1 0-52z" fill="#f4ead6"/>
+  <circle cx="51" cy="17" r="4" fill="#f0a868"/>
+  <circle cx="53" cy="45" r="3" fill="#f0a868"/>
+</svg>

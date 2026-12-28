@@ -1,0 +1,970 @@
+/* ============================================================================
+   AUX RADIO — components
+   ----------------------------------------------------------------------------
+   This file owns the *pieces*: what a station tick, a queue row, a knob or a
+   room chip is made of. It does not decide where anything sits on the page —
+   that is aux-radio.layouts.css, which gives every theme its own page design.
+
+   It also names no colour, radius, font or bevel: every visual decision reads
+   a token declared in aux-radio.themes.css.
+
+   Values JavaScript must drive are handed to CSS as custom properties
+   (--pos, --angle, --progress) so no element ever gets a style="" attribute.
+   ========================================================================== */
+
+/* ═══ RESET ═══ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+
+body {
+  background:
+    radial-gradient(1200px 600px at 80% -10%, var(--glow1) 0%, transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, var(--glow2) 0%, transparent 55%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100%;
+  padding: 22px;
+  transition: background-color .25s ease, color .25s ease;
+}
+
+button { font: inherit; color: inherit; }
+
+/* Page-grid fallback; each layout in aux-radio.layouts.css replaces it. */
+.console {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+  align-items: start;
+  padding-bottom: 80px;
+}
+
+.panel {
+  position: relative;
+  background: linear-gradient(180deg, var(--panel-hi), var(--panel));
+  border: var(--border-w) solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--panel-inset), var(--shadow);
+  transition: background-color .25s ease, border-color .25s ease;
+}
+
+.col { display: flex; flex-direction: column; gap: 16px; }
+
+.eyebrow {
+  font-size: 10.5px;
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: var(--tt-eyebrow);
+  color: var(--muted);
+}
+.eyebrow-faint { color: var(--faint); }
+
+/* ═══ OPTIONAL CHROME ═══
+   These components exist only for the layouts that want them. They are hidden
+   by default and switched on per theme, never injected or removed by script. */
+.window-title { display: none; }
+.list-header  { display: none; }
+.statusbar    { display: none; }
+.mobiletabs   { display: none; }
+
+/* ═══ TOP BAR ═══ */
+.topbar { display: flex; align-items: center; gap: 26px; padding: 16px 22px; }
+
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand .mark {
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
+  align-self: center;
+}
+.brand .name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: var(--ls-brand);
+  font-size: 13px;
+  text-transform: var(--tt-brand);
+}
+
+.freqblock { display: flex; align-items: baseline; gap: 12px; }
+.freq {
+  font-family: var(--font-num);
+  font-size: 34px; font-weight: 700; line-height: 1;
+  color: var(--accent);
+  letter-spacing: .04em;
+  text-shadow: var(--display-glow);
+  font-variant-numeric: tabular-nums;
+}
+.freq .unit { font-size: 13px; color: var(--accent-dim); margin-left: 4px; letter-spacing: .1em; }
+
+/* Flex, not inline text: the three parts are three spans that have to stay on one baseline and
+   wrap as whole words rather than mid-name, and the gap is the separator — see index.html. */
+.stationName {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  min-width: 0;
+  text-transform: uppercase;
+  letter-spacing: .22em;
+  font-size: 12px;
+}
+.stationName .tag { color: var(--muted); }
+.stationName .host { color: var(--voice); }
+/* The host's own separator, so it can't be left stranded when the tag is empty. */
+.stationName .host::before { content: "· "; color: var(--muted); }
+
+.spacer { flex: 1; }
+
+.onair {
+  display: flex; gap: 9px;
+  font-size: 11px; 
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: var(--border-w) solid var(--onair);
+  color: var(--onair);
+  animation: lamp 2.6s ease-in-out infinite;
+  transition: opacity .25s ease, border-color .25s ease;
+}
+.onair.dotter { align-items:center; }
+.onair .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--onair); }
+
+@keyframes lamp {
+  0%, 100% { box-shadow: 0 0 3px var(--onair-glow); opacity: .82; }
+  50%      { box-shadow: 0 0 16px var(--onair-glow); opacity: 1; }
+}
+
+/* silenced when the listener tunes out */
+body[data-tuned="off"] .onair {
+  opacity: .28;
+  border-color: var(--faint);
+  animation: none;
+}
+
+.clock { font-size: 13px; color: var(--muted); letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.topmeta { display: flex; align-items: center; gap: 13px; }
+
+/* ═══ WEATHER CHIP ═══ */
+
+/* Sized and coloured like .clock so the two read as one row of ambient meta rather than as a
+   feature bolted onto the topbar. Tabular numerals for the same reason the clock uses them: the
+   temperature reflows on its own schedule and must not shove the clock sideways when it does. */
+.weather {
+  display: flex; align-items: baseline; gap: 6px;
+  font-size: 13px; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.weather[hidden] { display: none; }
+.weather-glyph { font-size: 14px; line-height: 1; }
+.weather-temp { letter-spacing: .06em; }
+.weather-place { color: var(--faint); letter-spacing: .12em; text-transform: uppercase; font-size: 11px; }
+
+/* Visually hidden, still announced — the glyph carries the condition on screen, this carries it
+   everywhere else. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+}
+
+/* ═══ THEME PICKER ═══ */
+.themepicker { position: relative; }
+
+.themebtn {
+  display: flex; align-items: center; gap: 9px;
+  height: 34px; padding: 0 11px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  background: var(--panel);
+  border: var(--border-w) solid var(--line);
+  color: var(--muted);
+  box-shadow: var(--btn-bevel);
+  transition: color .2s, border-color .2s, background-color .2s;
+}
+.themebtn:hover,
+.themebtn[aria-expanded="true"] { color: var(--accent); border-color: var(--accent-dim); }
+.themebtn .theme-current {
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: var(--tt-eyebrow);
+  white-space: nowrap;
+}
+.themebtn .chev { font-size: 9px; color: var(--faint); transition: transform .2s; }
+.themebtn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+/* three-stop swatch — the stops themselves are declared per theme */
+.theme-swatch {
+  width: 24px; height: 13px; flex: none;
+  border-radius: 3px;
+  border: 1px solid var(--line-hi);
+  background: linear-gradient(90deg,
+    var(--sw1) 0 34%,
+    var(--sw2) 34% 67%,
+    var(--sw3) 67% 100%);
+}
+
+.thememenu {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 40;
+  min-width: 232px;
+  list-style: none;
+  padding: 6px;
+  border-radius: var(--radius);
+  background: var(--panel-hi);
+  border: var(--border-w) solid var(--line-hi);
+  box-shadow: var(--shadow), var(--panel-inset);
+}
+.thememenu[hidden] { display: none; }
+
+.theme-option {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 9px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color .15s, color .15s;
+}
+.theme-option:hover,
+.theme-option:focus-visible { background: var(--accent-soft); outline: none; }
+.theme-option .theme-name { font-size: 12.5px; color: var(--text); }
+.theme-option .theme-note {
+  font-size: 10px; color: var(--faint);
+  letter-spacing: .1em; text-transform: uppercase;
+}
+.theme-option[aria-checked="true"] .theme-name { color: var(--accent); font-weight: 700; }
+.theme-option[aria-checked="true"] .theme-note { color: var(--accent-dim); }
+
+/* ═══ TUNER ═══ */
+.tuner {
+  display: grid;
+  grid-template-columns: 1fr 128px;
+  gap: 22px;
+  align-items: center;
+  padding: 16px 22px 18px;
+}
+.tuner-dial { min-width: 0; }
+.dialhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+
+.scale {
+  position: relative;
+  height: 62px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--scale-grid), var(--sunken);
+  border: var(--border-w) solid var(--line);
+  box-shadow: var(--sunken-inset);
+}
+.ticks { position: absolute; inset: 0; }
+
+.station-tick {
+  position: absolute;
+  left: var(--pos, 50%);
+  top: 0; bottom: 0;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  padding: 0 4px;
+  color: var(--muted);
+  transition: color .25s;
+  user-select: none;
+}
+.station-tick .bar { width: 2px; height: 14px; background: var(--faint); transition: height .25s, background-color .25s, box-shadow .25s; }
+.station-tick .lbl { font-size: 10px; letter-spacing: .06em; white-space: nowrap; }
+.station-tick .hz { font-size: 9px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.station-tick:hover { color: var(--text); }
+.station-tick.active { color: var(--accent); }
+.station-tick.active .bar { height: 22px; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+.station-tick.active .hz { color: var(--accent-dim); }
+
+.needle {
+  position: absolute;
+  left: var(--pos, 50%);
+  top: -2px; bottom: -2px;
+  width: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--accent-glow), 0 0 4px var(--accent);
+  transition: left .5s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+.needle::before {
+  content: "";
+  position: absolute; top: -3px; left: -3px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.knobwrap { display: flex; flex-direction: column; align-items: center; gap: 9px; }
+
+/* Sized from a single --knob-size so a layout can shrink it in one line; the
+   pointer's pivot, the cap and the grip ring all derive from it proportionally
+   rather than being re-tuned. The bezel is a token because a recessed ring cut
+   out of the page background only reads correctly on a layout whose panels sit
+   on that background — flat layouts supply their own. */
+.knob {
+  --knob-size: 92px;
+  --knob-rim: calc(var(--knob-size) * .09);
+  --knob-grip: calc(var(--knob-size) * .17);
+  position: relative;
+  width: var(--knob-size); height: var(--knob-size);
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  background: radial-gradient(circle at 50% 38%, var(--knob-a), var(--knob-b) 70%), var(--knob-b);
+  border: var(--border-w) solid var(--line-hi);
+  box-shadow: var(--knob-bezel);
+}
+.knob:active { cursor: grabbing; }
+.knob:focus-visible { outline: 2px solid var(--accent); outline-offset: 8px; }
+.knob .grip {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  opacity: .8;
+  background: conic-gradient(from 0deg, var(--grip-a), var(--grip-b), var(--grip-a), var(--grip-b), var(--grip-a));
+  -webkit-mask: radial-gradient(circle, transparent calc(50% - var(--knob-grip)), #000 calc(50% - var(--knob-grip) + 1px));
+          mask: radial-gradient(circle, transparent calc(50% - var(--knob-grip)), #000 calc(50% - var(--knob-grip) + 1px));
+}
+.knob .pointer {
+  position: absolute; left: 50%; top: var(--knob-rim);
+  width: 3px; height: calc(var(--knob-size) * .28);
+  border-radius: 2px;
+  background: var(--accent);
+  transform-origin: 50% calc(var(--knob-size) / 2 - var(--knob-rim));
+  transform: translateX(-50%) rotate(var(--angle, 0deg));
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+.knob .cap {
+  position: absolute; inset: calc(var(--knob-size) * .37);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, var(--cap-a), var(--cap-b));
+  border: var(--border-w) solid var(--line);
+}
+.knoblabel { font-size: 9.5px; letter-spacing: .24em; color: var(--faint); text-transform: uppercase; }
+
+/* ═══ NOW PLAYING ═══ */
+.now { padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+.now-top { display: flex; gap: 22px; }
+
+.art {
+  width: 160px; height: 160px; flex: none;
+  border-radius: var(--radius-art);
+  object-fit: cover;
+  background: var(--sunken);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow);
+}
+
+.now-meta { min-width: 0; display: flex; flex-direction: column; flex: 1; }
+.now-meta .kicker {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 10px;
+  font-size: 10.5px;
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.now-meta .kicker .live-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+  animation: lamp 2.6s ease-in-out infinite;
+}
+.now-meta .push { flex: 1; min-height: 10px; }
+
+.track {
+  font-family: var(--font-display);
+  font-size: 25px; font-weight: 700; line-height: 1.12;
+  letter-spacing: -.01em;
+  overflow-wrap: break-word;
+}
+.artist { font-size: 16px; color: var(--accent); margin-top: 8px; }
+.album { font-size: 11px; color: var(--muted); margin-top: 6px; text-transform: uppercase; letter-spacing: .16em; }
+
+.progress-wrap { margin-top: 12px; }
+.bar-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--sunken);
+  overflow: hidden;
+  border: var(--border-w) solid var(--line);
+}
+.bar-fill {
+  height: 100%;
+  width: var(--progress, 0%);
+  background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+  box-shadow: 0 0 12px var(--accent-glow);
+  transition: width 1s linear;
+}
+.times {
+  display: flex; justify-content: space-between;
+  margin-top: 7px;
+  font-size: 11px; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* spectrum strip */
+.viz-row { display: flex; align-items: center; gap: 12px; }
+.viz-row .eyebrow { flex: none; }
+.viz { height: 34px; flex: 1; display: block; min-width: 0; }
+
+/* ═══ DJ / ON-MIC PANEL ═══ */
+.dj { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.dj-head { display: flex; align-items: center; gap: 13px; }
+
+.dj-ava {
+  width: 42px; height: 42px; flex: none;
+  border-radius: var(--radius-ava);
+  display: grid; place-items: center;
+  font-size: 16px; font-weight: 700; letter-spacing: .02em;
+  background: var(--voice-soft);
+  border: var(--border-w) solid var(--voice-dim);
+  color: var(--voice);
+  overflow: hidden; /* clips avatar art to the themed radius, which is 50% on two themes */
+}
+/* Avatar art fills the bubble edge to edge — each file carries its own ground colour, so there is
+   nothing to pad it against, and a non-square upload gets cropped rather than letterboxed. */
+.dj-ava img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.dj-id { flex: 1; min-width: 0; }
+.dj-id .line1 { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.dj-id .handle { font-size: 15px; color: var(--voice); font-weight: 700; letter-spacing: .04em; }
+.dj-id .on { display: flex; align-items: baseline; gap: 8px; font-size: 11px; color: var(--muted); }
+.dj-id .chan { color: var(--text); }
+.dj-id .vibe { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+.dj-status {
+  flex: none;
+  font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase;
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  border: var(--border-w) solid var(--line);
+  color: var(--muted);
+  transition: all .3s;
+}
+.dj-status.live { border-color: var(--voice-dim); color: var(--voice); background: var(--voice-soft); }
+
+.dj-log { display: flex; flex-direction: column; border-top: var(--border-w) solid var(--line); }
+.dj-seg {
+  display: grid; grid-template-columns: 92px 1fr; gap: 12px;
+  padding: 11px 2px;
+  border-bottom: var(--border-w) solid var(--line);
+}
+.dj-seg:last-child { border-bottom: none; }
+.dj-seg .tag {
+  font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--voice);
+  align-self: start;
+  padding-top: 2px;
+}
+.dj-seg .txt { font-size: 12.5px; line-height: 1.5; color: var(--text); }
+.dj-seg.now-seg { background: linear-gradient(90deg, var(--voice-soft), transparent); border-radius: var(--radius-sm); }
+.dj-seg.now-seg .txt { color: var(--voice); }
+
+/* ═══ TRANSPORT ═══ */
+.transport { display: flex; flex-direction: column; gap: 12px; padding: 22px; }
+.transport .row { display: flex; align-items: center; gap: 12px; }
+
+.tunebtn {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  height: 46px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 12px; letter-spacing: .22em; text-transform: uppercase; font-weight: 700;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: var(--border-w) solid transparent;
+  box-shadow: 0 0 22px -6px var(--accent-glow), var(--btn-bevel);
+  transition: all .25s;
+}
+.tunebtn.tuned {
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  box-shadow: none;
+}
+.tunebtn .g { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.tunebtn:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+  box-shadow: none;
+}
+
+/* Shown/cleared by RadioApp.syncTuneButton(): a disabled-control reason (task 9's "not a silent
+   no-op click") or a TuneErrorResponse/stop_failure_reason surfaced after a failed request. */
+.tune-status {
+  min-height: 1em;
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+.tune-status.error { color: var(--onair); }
+.tune-status:empty { display: none; }
+
+.rooms { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.rooms .lbl { font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
+.rooms-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* The disclosure head. Desktop is the default state here — drawer forced open, chevron and
+   selection summary hidden, so the toggle is inert chrome exactly like .mobiletabs is on a
+   non-orbit theme. The responsive block in aux-radio.layouts.css is what switches the
+   collapsing on, at the width where the pinned transport actually needs the vertical space.
+   Animated with grid-template-rows, matching .history — one collapsible idiom in this file. */
+.rooms-toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex; align-items: center; gap: 9px;
+  padding: 0;
+  cursor: default;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.rooms-toggle .chev { display: none; transition: transform .3s; font-size: 11px; color: var(--faint); }
+.rooms-toggle.open .chev { transform: rotate(180deg); }
+.rooms-summary {
+  display: none;
+  min-width: 0;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.rooms-drawer { display: grid; grid-template-rows: 1fr; min-height: 0; }
+.rooms-drawer .inner { overflow: hidden; }
+.rooms-sheet-head { display: none; }
+
+.target-refresh {
+  height: 22px; width: 22px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  background: var(--panel);
+  border: var(--border-w) solid var(--line);
+  color: var(--muted);
+  font-size: 12px; line-height: 1;
+  transition: all .2s;
+}
+.target-refresh:hover { color: var(--accent); border-color: var(--accent-dim); }
+.target-refresh:disabled { cursor: not-allowed; opacity: .5; }
+
+/* Two labelled groups (Sonos, Connect) inside one logical radiogroup — see index.html's
+   role="radiogroup" on #targetPicker and role="radio"/aria-checked on the chips themselves
+   (tpl-room-chip). Visually distinct subsections, one selection across both. */
+.target-picker { display: flex; flex-direction: column; gap: 10px; }
+.target-group { display: flex; flex-direction: column; gap: 6px; }
+.target-group-label { font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
+.target-empty { margin: 0; font-size: 11.5px; color: var(--muted); }
+.target-empty[hidden] { display: none; }
+
+.roomchips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.chip {
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  background: var(--panel);
+  border: var(--border-w) solid var(--line);
+  box-shadow: var(--btn-bevel);
+  transition: all .18s;
+}
+.chip:hover { color: var(--text); border-color: var(--line-hi); }
+.chip .led { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); transition: all .18s; }
+.chip.on { color: var(--accent); border-color: var(--accent-dim); background: var(--accent-soft); }
+.chip.on .led { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+/* `live` marks the target the transmitter is actually broadcasting to (server truth, possibly
+   tuned from another device); `on` is only this console's local selection. Not named `onair`
+   because the bare .onair class already styles the topbar badge. */
+.chip.live .led { background: var(--onair); box-shadow: 0 0 8px var(--onair); }
+
+/* ═══ STATIONS — every station's current item, browse-then-tune ═══ */
+.stations { padding: 18px; display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+.stations-head { display: flex; align-items: center; margin-bottom: 8px; }
+
+.station-rows { display: flex; flex-direction: column; }
+.stations-empty { font-size: 12px; color: var(--muted); padding: 10px 8px; }
+.stations-empty[hidden] { display: none; }
+
+.station-row {
+  display: flex; flex-direction: column; gap: 6px;
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  border: none;
+  border-top: var(--border-w) solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color .18s;
+}
+.station-row:first-child { border-top: none; }
+.station-row:hover { background: var(--panel-hi); }
+.station-row.browsed { background: var(--accent-soft); }
+
+.row-head { display: flex; align-items: center; gap: 10px; }
+.row-freq {
+  font-family: var(--font-num);
+  font-size: 13px; font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.row-name {
+  flex: 1; min-width: 0;
+  font-size: 12.5px; letter-spacing: .04em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.badge {
+  display: none;
+  align-items: center; gap: 6px;
+  flex: none;
+  font-size: 9px; letter-spacing: .18em; text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+}
+.badge-browse { color: var(--accent); border: var(--border-w) solid var(--accent-dim); }
+.badge-onair { color: var(--onair); border: var(--border-w) solid var(--onair); }
+.badge-onair .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--onair); }
+.station-row.browsed .badge-browse { display: flex; }
+.station-row.onair .badge-onair { display: flex; }
+
+.row-current {
+  display: flex; min-width: 0;
+  font-size: 11.5px; color: var(--muted);
+}
+.row-current .ic { margin-right: 6px; font-size: 11px; }
+.row-current .t1 { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-current .t2 { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-current .t2:not(:empty)::before { content: " · "; }
+
+.row-bar {
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--sunken);
+  overflow: hidden;
+  border: var(--border-w) solid var(--line);
+}
+.row-bar-fill {
+  height: 100%;
+  width: var(--progress, 0%);
+  background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+  transition: width 1s linear;
+}
+
+/* ═══ QUEUE + HISTORY ═══ */
+.queue { padding: 18px; display: flex; flex-direction: column; min-height: 0; }
+.queue-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.queue-head .n { font-size: 10px; color: var(--faint); letter-spacing: .1em; }
+
+/* column header — shown by the foobar layout */
+.list-header {
+  grid-template-columns: 22px 1fr auto;
+  gap: 12px;
+  padding: 5px 8px;
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--sunken);
+  border-block: var(--border-w) solid var(--line);
+}
+.list-header .c-ord { text-align: center; }
+.list-header .c-dur { text-align: right; }
+
+.item {
+  display: grid; grid-template-columns: 22px 1fr auto;
+  align-items: center; gap: 12px;
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  transition: background .2s;
+}
+.item:hover { background: var(--panel-hi); }
+.item .ord { font-size: 11px; color: var(--faint); text-align: center; font-variant-numeric: tabular-nums; }
+.item .info { min-width: 0; }
+.item .t1 { font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .t2 { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .dur { font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.item .t1 .ic { font-size: 12px; margin-right: 7px; }
+.item.voice .ord { color: var(--voice); }
+.item.voice .t1 { color: var(--voice); }
+.item.voice .t2 { color: var(--voice-dim); }
+
+.divider { height: 1px; background: var(--line); margin: 12px 0 4px; }
+
+.history-toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%;
+  cursor: pointer;
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  transition: color .2s;
+}
+.history-toggle:hover { color: var(--text); }
+.history-toggle .left {
+  display: flex; align-items: center; gap: 9px;
+  font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase;
+}
+.history-toggle .n { font-size: 10px; color: var(--faint); }
+.history-toggle .chev { transition: transform .3s; font-size: 11px; color: var(--faint); }
+.history-toggle.open .chev { transform: rotate(180deg); }
+
+.history { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; min-height: 0; }
+.history.open { grid-template-rows: 1fr; }
+.history .inner { overflow: hidden; }
+.history .scroll { max-height: 320px; overflow-y: auto; }
+.history .scroll::-webkit-scrollbar { width: 8px; }
+.history .scroll::-webkit-scrollbar-thumb { background: var(--line-hi); border-radius: 4px; }
+
+.item.past { opacity: .62; grid-template-columns: 52px 1fr auto; }
+.item.past:hover { opacity: 1; }
+.item.past .when { font-size: 10px; color: var(--faint); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ═══ STATUS BAR — shown by the foobar layout ═══ */
+.statusbar {
+  align-items: center;
+  gap: 14px;
+  padding: 5px 12px;
+  font-size: 10.5px;
+  color: var(--muted);
+  background: var(--panel);
+  border: var(--border-w) solid var(--line);
+}
+.statusbar .cell { white-space: nowrap; }
+.statusbar .cell + .cell { padding-left: 14px; border-left: var(--border-w) solid var(--line); }
+
+/* ═══ SETUP WIZARD (task 11) ═══
+   Neither element joins `.console`'s grid (see index.html) — the wizard's row count varies with
+   which providers/probes need attention, and a ragged grid-template-areas row silently invalidates
+   the whole declaration for that theme. The wizard is a fixed overlay above everything; the strip is
+   a dismissible banner that sits above the shell in normal flow. */
+.setup-wizard {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: rgba(0, 0, 0, .72);
+}
+.setup-wizard[hidden] { display: none; }
+
+.setup-wizard-panel {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100% - 44px);
+  overflow-y: auto;
+  padding: 26px;
+  background: linear-gradient(180deg, var(--panel-hi), var(--panel));
+  border: var(--border-w) solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--panel-inset), var(--shadow);
+}
+
+/* Only ever interactive in the wizard's dismissible mode — see SetupPanel.closeIfDismissible(). */
+.setup-wizard-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  background: var(--panel);
+  border: var(--border-w) solid var(--line);
+  color: var(--muted);
+  transition: all .2s;
+}
+.setup-wizard-close:hover { color: var(--accent); border-color: var(--accent-dim); }
+.setup-wizard-close[hidden] { display: none; }
+
+.setup-wizard-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.setup-wizard-reasons {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--onair);
+  margin-bottom: 18px;
+}
+.setup-wizard-reasons:empty { display: none; }
+
+.setup-rows { display: flex; flex-direction: column; }
+
+.setup-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  border-top: var(--border-w) solid var(--line);
+}
+.setup-row:first-child { border-top: none; }
+
+.setup-row-label { flex: 1; min-width: 0; font-size: 13px; letter-spacing: .02em; }
+.setup-row-status { font-size: 11.5px; color: var(--muted); text-align: right; }
+
+.setup-row-connect {
+  flex: none;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: var(--border-w) solid transparent;
+  box-shadow: var(--btn-bevel);
+  transition: all .2s;
+}
+.setup-row-connect[hidden] { display: none; }
+
+/* The manual callback step (see projectCallbackHandoff()) — a full-width line under its row, so a
+   long URL never squeezes the label/status/button line it belongs to. */
+.setup-row-handoff {
+  flex-basis: 100%;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--onair);
+  overflow-wrap: anywhere;
+}
+.setup-row-handoff[hidden] { display: none; }
+
+/* Dismissible strip — normal flow, above `.console`, never a sixth grid panel (see index.html). */
+.setup-warning-strip {
+  max-width: 1280px;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  border: var(--border-w) solid var(--onair);
+  box-shadow: var(--btn-bevel);
+}
+.setup-warning-strip[hidden] { display: none; }
+
+.setup-strip-messages { flex: 1; min-width: 0; font-size: 12px; color: var(--onair); }
+
+.setup-strip-open-wizard,
+.setup-strip-recheck {
+  flex: none;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 10.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  background: var(--panel);
+  border: var(--border-w) solid var(--line);
+  color: var(--muted);
+  transition: all .2s;
+}
+.setup-strip-open-wizard:hover,
+.setup-strip-recheck:hover { color: var(--accent); border-color: var(--accent-dim); }
+.setup-strip-open-wizard[hidden] { display: none; }
+
+/* The strip's primary action — reaching Sonos/Chatterbox/voice-clips setup — reads as the accent
+   affordance; Recheck stays the muted secondary one. */
+.setup-strip-open-wizard {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--on-accent);
+}
+.setup-strip-open-wizard:hover { color: var(--on-accent); border-color: transparent; opacity: .88; }
+
+/* ═══ MOBILE TAB BAR ═══
+   Optional chrome (off by default): a fixed bottom nav for layouts that split
+   the console into tabs on small screens. MobileTabs (aux-radio.js) mirrors the
+   pressed tab onto body[data-mobile-tab]; the layout decides what each tab shows.
+   Icons are pure CSS shapes so the bar needs no assets. */
+.mobiletabs {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 30;
+  /* auto-flow rather than repeat(N, 1fr): the tab count lives in index.html, and a
+     stylesheet that has to be edited in lockstep with the markup will eventually not be. */
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--panel);
+  border-top: var(--border-w) solid var(--line);
+  /* Installed on iOS the page runs under the home indicator (viewport-fit=cover), so the bar
+     pads itself out of its way. Zero in every browser that doesn't report an inset. */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.mtab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  height: 60px;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  color: var(--faint);
+  font-family: var(--font-ui);
+  font-size: 9px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600;
+  transition: color .2s;
+}
+.mtab[aria-current="true"] { color: var(--accent); }
+
+.mtab-ic { position: relative; width: 16px; height: 16px; }
+.mtab-ic::before, .mtab-ic::after { content: ""; position: absolute; }
+/* now: a ring */
+.mtab-ic-now::before {
+  inset: 1px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+/* booth: a rounded card */
+.mtab-ic-booth::before {
+  inset: 2px 1px;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+}
+/* dial: a rotated square */
+.mtab-ic-dial::before {
+  inset: 3px;
+  border: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}

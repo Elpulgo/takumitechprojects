@@ -1,16 +1,288 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aux Radio · Takumitech</title>
-  <link rel="stylesheet" href="../style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AUX Radio</title>
+<meta name="claude:search" content="Product landing page for AUX Radio, a self-hosted personal radio station with an AI DJ for Spotify and Sonos. Shows still pictures of the console on desktop and phone in several of its twelve themes, explains how the station works, introduces the DJs and gives copyable install commands. Amber and near-black, styled after a hi-fi tuner.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--amber:#ffb347;--black:#0d0c0b;--red:#d43a2a;
+  --bg:light-dark(#fff,#0d0c0b);--ink:light-dark(#17130d,#f1ebdf);--soft:light-dark(#5d564b,#b0a797);--line:light-dark(#d9d4ca,#37322a);
+  --head:"Familjen Grotesk","Avenir Next",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--head);line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.015em}
+h1{font-size:clamp(36px,5.2vw,52px);font-weight:700}
+h2{font-size:clamp(32px,4vw,44px);font-weight:700}
+h3{font-size:22px;font-weight:600;line-height:1.2}
+p{margin:0;max-width:62ch}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.band{padding-block:clamp(48px,7vw,96px)}
+.in{width:min(1240px,100% - 2*max(16px,4vw));margin-inline:auto}
+.lead{display:grid;gap:14px;margin-bottom:clamp(28px,4vw,48px)}
+.lead p{color:var(--soft)}
+.amber{background:var(--amber);color:#17130d}
+.black{background:var(--black);color:#f1ebdf;--soft:#b0a797;--line:#37322a}
+
+nav{display:flex;align-items:center;gap:6px 24px;padding-block:14px;flex-wrap:wrap}
+nav a{text-decoration:none;font-weight:500;font-size:16px;display:inline-flex;align-items:center;min-height:44px}
+nav a:hover{text-decoration:underline;text-underline-offset:4px}
+nav .logo{font:700 20px var(--head);gap:10px;margin-right:auto}
+nav img{width:32px;height:32px;border-radius:7px}
+
+.hero{padding-bottom:clamp(36px,5vw,64px)}
+.pitch{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 48px;align-items:end;padding-block:clamp(16px,3vw,36px) clamp(22px,3vw,36px)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:2px solid #17130d;border-radius:8px;font-weight:600;text-decoration:none}
+.btn.full{background:#17130d;color:#fff}
+.btn:hover{background:#3a2c12;color:#fff}
+
+.screen{position:relative;overflow:hidden;background:#08080a;border-radius:12px}
+.screen iframe{position:absolute;inset:0 auto auto 0;border:0;transform-origin:0 0;display:block}
+.hero .screen{box-shadow:0 0 0 8px #17130d,0 34px 50px -22px #7a4a08}
+.note{font-size:14px;margin-top:26px}
+
+.hour{display:flex;gap:3px;height:104px}
+.hour div{background:light-dark(#efe9dd,#26221b);padding:12px;border-radius:4px;overflow:hidden;font-size:14px;line-height:1.3}
+.hour b{display:block;font-weight:600}
+.hour .talk{background:var(--red);padding:0;flex:0 0 10px}
+.hour .live{background:var(--amber);color:#17130d}
+.here{position:relative;height:46px}
+.here span{position:absolute;left:25%;bottom:0;padding-left:12px;border-left:3px solid var(--red);height:46px;font-weight:600;font-size:16px;white-space:nowrap}
+.key{font-size:15px;color:var(--soft);margin-top:12px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:clamp(32px,4vw,52px)}
+.steps p{margin-top:8px;color:var(--soft)}
+
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 28px}
+figure{margin:0}
+figcaption{margin-top:14px;color:var(--soft);font-size:16px}
+figcaption b{color:#f1ebdf;font:600 20px var(--head);display:block}
+.black .screen{box-shadow:0 0 0 1px #37322a}
+.phones{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,270px));gap:28px;align-items:center;margin-top:clamp(48px,6vw,80px)}
+.phones p{color:var(--soft);margin-top:12px}
+.phones .screen{border-radius:30px;box-shadow:0 0 0 7px #2a2620,0 0 0 8px #4a4338}
+
+.djs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.djs img{width:100%;height:auto;aspect-ratio:1;border-radius:12px;display:block}
+.djs h3{margin-top:16px}
+.djs small{font-size:15px;font-weight:600}
+.djs p{font-size:16px;margin-top:6px}
+blockquote{margin:0 0 clamp(32px,4vw,48px);font:600 clamp(24px,3vw,34px)/1.22 var(--head);max-width:28em;text-wrap:pretty}
+.amber .lead p{color:#3d2d12}
+
+.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.more div{border-top:1px solid var(--line);padding-block:22px}
+.more p{color:var(--soft);margin-top:6px}
+
+.run{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px 56px;align-items:start}
+.run ul{margin:20px 0 0;padding:0;list-style:none}
+.run li{padding-block:11px;border-top:1px solid var(--line)}
+.run li span{color:var(--soft)}
+.code{background:#1b1814;border-radius:12px;padding:8px 8px 22px 22px}
+.code button{display:block;margin-left:auto;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--amber);color:#17130d;font:600 15px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer}
+pre{margin:10px 0 0;overflow-x:auto;font:15px/1.75 var(--mono)}
+pre i{color:#a69c8b;font-style:normal}
+footer{border-top:1px solid #37322a;padding-block:28px;font-size:15px;color:#b0a797;background:var(--black)}
+footer a{color:#f1ebdf;font-weight:600;text-underline-offset:4px}
+footer a:hover{color:var(--amber)}
+footer .in{display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between}
+
+@media(max-width:1000px){.phones{grid-template-columns:repeat(3,minmax(0,1fr))}.phones>div{grid-column:1/-1}}
+@media(max-width:860px){.pitch,.run{grid-template-columns:minmax(0,1fr)}.djs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  nav a:not(.logo):not(:last-child){display:none}
+  .shots,.steps,.more{grid-template-columns:minmax(0,1fr)}
+  .phones{display:flex;overflow-x:auto;flex-wrap:wrap;gap:36px;justify-content:center}.phones>div{flex:1 0 100%}.phones figure{width:min(290px,100% - 20px);padding-top:8px}
+  .hour{flex-direction:column;height:auto}.hour div{flex:none!important}.hour .talk{height:10px}.here{display:none}
+  .hour .live::after{content:"You tune in here, 1:35 into the song";display:block;margin-top:6px;font-weight:600}
+}
+</style>
 </head>
 <body>
-  <main class="wrap">
-    <a class="back" href="../">← All projects</a>
-    <h1>Aux Radio</h1>
-    <p class="lede">Placeholder page for Aux Radio.</p>
-  </main>
+<header class="amber hero">
+  <div class="in">
+    <nav aria-label="Main">
+      <a class="logo" href="#top" id="top"><img src="assets/icon.svg" alt="">AUX Radio</a>
+      <a href="#how">How it works</a>
+      <a href="#themes">Themes</a>
+      <a href="#djs">The DJs</a>
+      <a href="#run">Run it</a>
+    </nav>
+    <div class="pitch">
+      <h1>Your own radio station, on air around the clock</h1>
+      <div>
+        <p>AUX Radio builds stations from the music you play on Spotify, puts a DJ between the songs, and broadcasts to your Sonos rooms or any Spotify Connect device. You host it yourself.</p>
+        <div class="acts"><a class="btn full" href="#run">Run it at home</a><a class="btn" href="https://github.com/Elpulgo/aux-radio">View on GitHub</a></div>
+      </div>
+    </div>
+    <div class="screen" id="lead"></div>
+    <p class="note">The console in its Orbit Dark theme, with sample data and placeholder cover art.</p>
+  </div>
+</header>
+
+<main>
+<section class="band" id="how"><div class="in">
+  <div class="lead">
+    <h2>It keeps playing when you leave the room</h2>
+    <p>A playlist waits for you to press play. A station doesn’t. Every station has a running programme, planned about 75 minutes ahead, and it moves on whether or not anyone is listening. Tune in and you join the song already in progress.</p>
+  </div>
+  <div class="here" aria-hidden="true"><span>You tune in here, 1:35 into the song</span></div>
+  <div class="hour">
+    <div style="flex:243"><b>Midnight City</b>M83</div>
+    <div class="live" style="flex:330"><b>Teardrop</b>Massive Attack</div>
+    <div class="talk"></div>
+    <div style="flex:301"><b>Digital Love</b>Daft Punk</div>
+    <div style="flex:205"><b>Paper Planes</b>M.I.A.</div>
+    <div class="talk"></div>
+    <div style="flex:261"><b>Time to Pretend</b>MGMT</div>
+  </div>
+  <p class="key">An example stretch of airtime. The red slots are where the DJ speaks.</p>
+  <div class="steps">
+    <div><h3>It learns what you play</h3><p>AUX Radio logs each Spotify play with the time of day and the weather. Songs you play often come round more. Songs you skip come round less.</p></div>
+    <div><h3>It plans the programme</h3><p>Tracks and DJ breaks are lined up in advance, with cooldowns so the same artist doesn’t keep coming back.</p></div>
+    <div><h3>It follows your speakers</h3><p>Pick one Sonos room, a group, the whole house or your phone. The plan stays in step with what the speaker is actually playing.</p></div>
+  </div>
+</div></section>
+
+<section class="band black" id="themes"><div class="in">
+  <div class="lead">
+    <h2>Twelve themes, from tuner to Winamp</h2>
+    <p>Themes change the layout as well as the colours. Press T in the console to step through them.</p>
+  </div>
+  <div class="shots" id="shots"></div>
+  <div class="phones" id="phones">
+    <div><h3>On your phone</h3><p>Add the console to your home screen and it opens like an app, with the player, the dial and the DJ booth a tap apart.</p></div>
+  </div>
+</div></section>
+
+<section class="band amber" id="djs"><div class="in">
+  <blockquote>“Don’t touch that dial. Actually, there is no dial anymore, is there? Anyway, Teardrop by Massive Attack, right after this sentence ends.”</blockquote>
+  <div class="lead">
+    <h2>Every station has its own host</h2>
+    <p>Give a DJ a name, a face and a personality in a sentence or two. A language model writes each break knowing what just played, what’s next and sometimes the weather. Without a model, the DJ draws on about 200 ready-made lines like the one above. These four hosts come with the example stations.</p>
+  </div>
+  <div class="djs" id="hosts"></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <div class="lead"><h2>You’re the station manager</h2></div>
+  <div class="more">
+    <div><h3>Choose how adventurous it gets</h3><p>Seed a discovery station with artists and genres, then set exploration from 0 to 1. Low stays near what you know. High goes looking for music you’ve never played.</p></div>
+    <div><h3>Ban a song or an artist</h3><p>One click takes it out of every station’s future plans, not just the one you’re hearing.</p></div>
+    <div><h3>Put stations on a schedule</h3><p>Run a morning show on weekdays from 07:30 and leave another station on all day.</p></div>
+    <div><h3>Hear the DJ out loud</h3><p>Connect the optional voice service and breaks are spoken over the music on Sonos. Without it, they appear as captions in the console.</p></div>
+    <div><h3>Manage it in the browser</h3><p>A password-protected admin page covers setup, stations, speaker groups, bans, listening stats and logs.</p></div>
+    <div><h3>Keep your history at home</h3><p>Plays, stations and logins are stored in one folder on your own machine. Sharing plays with ListenBrainz is off until you add a token.</p></div>
+  </div>
+</div></section>
+
+<section class="band black" id="run"><div class="in run">
+  <div>
+    <h2>Run it at home</h2>
+    <ul>
+      <li><b>You need</b> <span>Docker, a Spotify Premium account and a free Spotify developer app.</span></li>
+      <li><b>For Sonos rooms</b> <span>Add the IP address of one speaker. It finds the rest.</span></li>
+      <li><b>For written DJ breaks</b> <span>Point it at the included Claude sidecar, or any service that returns text.</span></li>
+      <li><b>For wider discovery</b> <span>Add a free Last.fm key alongside ListenBrainz.</span></li>
+    </ul>
+  </div>
+  <div class="code">
+    <button type="button" id="copy">Copy</button>
+    <pre id="cmds" tabindex="0" aria-label="Install commands">git clone https://github.com/Elpulgo/aux-radio
+cd aux-radio
+cp .env.example .env   <i># add your Spotify client ID and secret</i>
+mkdir -p ./data
+docker compose up --build
+
+<i># then sign in to Spotify once</i>
+<i># http://127.0.0.1:5286/auth/login</i></pre>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="in">
+  <span>Built by <a href="https://takumitech.se">takumitech.se</a></span>
+  <span>AUX Radio is open source under the MIT License.</span>
+  <span>Not affiliated with Spotify, Sonos, SoundCloud, Winamp, foobar2000 or Last.fm.</span>
+</div></footer>
+
+<script>
+{
+  const el = id => document.getElementById(id);
+
+  const wide = [
+    ["winamp", "Winamp", "Stacked windows, green LCD and a playlist editor."],
+    ["pulse-deck", "Pulse Deck", "Led by cover art. The accent colour changes with the station."],
+    ["foobar", "foobar2000", "Grey, dense and practical, with a status bar."],
+    ["console-dark", "Console Dark", "The hi-fi tuner look, amber on near-black."],
+  ];
+  const small = [["pulse-deck", "Pulse Deck"], ["orbit-dark.tune", "Orbit Dark, choosing a station"], ["orbit-console-light.booth", "Orbit · Console Light, in the booth"]];
+  const hosts = [
+    ["midnight-oscillator", "AUX", "Default", "Steady, familiar rotation. Calm, low-key delivery."],
+    ["dawn-chorus", "Sunny", "Morning Show", "Upbeat, with the weather and songs you already know."],
+    ["crate-digger", "Vera", "Deep Cuts", "Places an unfamiliar track next to something you know."],
+    ["orbit-diver", "Slim Orbit", "Orbit", "Circles the world in search of the perfect track."],
+  ];
+
+  // A frame keeps a true device viewport and is scaled to the width it gets on the page.
+  const sizes = { wide: [1320, 900], phone: [390, 800] };
+  const fit = box => {
+    const kind = box.dataset.kind === "auto" ? (box.clientWidth < 600 ? "phone" : "wide") : box.dataset.kind;
+    const [w, h] = sizes[kind];
+    const scale = box.clientWidth / w;
+    const frame = box.firstElementChild;
+    frame.style.width = `${w}px`;
+    frame.style.height = `${h}px`;
+    frame.style.transform = `scale(${scale})`;
+    box.style.height = `${h * scale}px`;
+  };
+  const fitter = new ResizeObserver(entries => entries.forEach(entry => fit(entry.target)));
+  const mount = (box, kind, state, title) => {
+    const frame = document.createElement("iframe");
+    frame.title = title;
+    frame.tabIndex = -1;
+    frame.inert = true;
+    frame.style.pointerEvents = "none";
+    box.setAttribute("role", "img");
+    box.setAttribute("aria-label", title);
+    frame.src = `console.html#${state}`;
+    box.dataset.kind = kind;
+    box.append(frame);
+    fit(box);
+    fitter.observe(box);
+  };
+
+  mount(el("lead"), "auto", "orbit-dark", "The AUX Radio console in the Orbit Dark theme");
+
+  const figure = (parent, kind, state, name, text) => {
+    const fig = document.createElement("figure");
+    fig.innerHTML = `<div class="screen"></div><figcaption>${text ? `<b>${name}</b>${text}` : name}</figcaption>`;
+    parent.append(fig);
+    mount(fig.firstElementChild, kind, state, kind === "phone" ? `The console on a phone: ${name}` : `The console in the ${name} theme`);
+  };
+  wide.forEach(([id, name, text]) => figure(el("shots"), "wide", id, name, text));
+  small.forEach(([id, name]) => figure(el("phones"), "phone", id, name));
+
+  el("hosts").innerHTML = hosts.map(([art, name, station, text]) =>
+    `<div><img src="assets/avatars/${art}.svg" alt="" width="64" height="64"><h3>${name}</h3><small>on ${station}</small><p>${text}</p></div>`).join("");
+
+  el("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(el("cmds").textContent);
+      el("copy").textContent = "Copied";
+    } catch {
+      getSelection().selectAllChildren(el("cmds"));
+      el("copy").textContent = "Selected, press Ctrl or ⌘ C";
+    }
+    setTimeout(() => { el("copy").textContent = "Copy"; }, 2500);
+  });
+}
+</script>
 </body>
 </html>
